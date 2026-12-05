@@ -1,6 +1,6 @@
-# CircuitLab Studio
+# virtual-electronics-lab
 
-An interactive virtual breadboard, 3D microcontroller lab, and embedded systems learning platform.
+An interactive virtual electronics laboratory (**CircuitLab Studio**) for learning circuits, microcontrollers, and embedded systems through realistic components, breadboard simulations, and hands-on experiments.
 
 ## Features
 - **Circuit Lab (`lab.html`)**: Built-in virtual breadboard, 3D Three.js circuit viewer, microcontroller explorer (`ESP32`, `Arduino Uno`, `ESP8266`, `RPi Pico`), drag-and-drop components (including sensors, actuators, displays, and virtual tools like Agarbatti smoke & Water Jar), live simulation, and safety/fire-risk checks.
