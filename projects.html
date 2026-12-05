@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Blueprints — CircuitLab Studio</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="blueprints.css" />
+  <style>
+    .proj-hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .proj-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .proj-sidebar-heading {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 4px 0 8px;
+    }
+
+    .proj-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .proj-filter-pills .pill-tab {
+      padding: 4px 10px;
+      font-size: 11.5px;
+    }
+
+    .proj-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .proj-nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .proj-nav-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-teal);
+    }
+
+    .proj-nav-item.active {
+      background: var(--bg-hover);
+      border-color: var(--accent-teal);
+      box-shadow: inset 3px 0 0 var(--accent-teal);
+    }
+
+    .proj-nav-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .proj-nav-item.active .proj-nav-num {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    html.dark .proj-nav-item.active .proj-nav-num {
+      color: #082f33;
+    }
+
+    .proj-nav-item.completed .proj-nav-num {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .proj-nav-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .proj-nav-title {
+      font-size: 12.8px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .proj-nav-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .proj-header-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .proj-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .proj-title-block h2 {
+      margin: 6px 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .proj-title-block p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .proj-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-complete-done {
+      background: rgba(22, 163, 74, 0.14);
+      border-color: rgba(22, 163, 74, 0.45);
+      color: var(--accent-green);
+    }
+
+    .btn-complete-done:hover {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: var(--accent-green);
+    }
+
+    .proj-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .proj-meta-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .proj-meta-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-teal-dark);
+      margin-bottom: 4px;
+    }
+
+    html.dark .proj-meta-label {
+      color: var(--accent-teal);
+    }
+
+    .proj-meta-value {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .bom-table th,
+    .bom-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bom-table th {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+    }
+
+    .bom-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .diagram-wrap {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .code-filename {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .code-pre {
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .steps-list li {
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .debug-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .debug-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-amber);
+      border-radius: 0 9px 9px 0;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .debug-col-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .debug-col-text {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .iq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .iq-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .iq-item summary {
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .iq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .iq-item summary::after {
+      content: "Show Answer ▾";
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-teal);
+      flex-shrink: 0;
+    }
+
+    .iq-item[open] summary::after {
+      content: "Hide Answer ▴";
+    }
+
+    .iq-item[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-hover);
+    }
+
+    .iq-answer {
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+      background: var(--bg-panel);
+    }
+
+    .proj-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <div>
+        <h1>Ideas you can inspect in 3D &amp; build step by step.</h1>
+        <p>Each connected build includes an interactive model, pin-to-pin wiring, reference code, and a ready-connected lab preset. The smoke and heat projects use virtual sensor inputs; the FPV page is an avionics architecture guide.</p>
+      </div>
+      <div class="proj-hero-stats">
+        <div class="proj-stat-pill">
+          <span>Builds completed:</span>
+          <span id="proj-completed-count">0 / 11</span>
+        </div>
+        <button type="button" class="min-toggle-btn" data-min-all-btn data-min-scope="main">− Minimize Extra Sections</button>
+      </div>
+    </section>
+
+    <section class="featured-blueprints" data-min-section="proj-featured" aria-labelledby="popular-builds-title">
+      <div class="blueprints-heading"><div><p class="blueprints-kicker">9 INTERACTIVE BUILDS &amp; BLUEPRINTS</p><h2 id="popular-builds-title">Models, Jumper Wiring &amp; Code</h2><p>Open a model to inspect its parts, pin-to-pin wiring, code, references, and virtual sensor controls. Connected presets open on the breadboard and in the 3D circuit lab.</p></div><span class="blueprints-count">9 guided builds</span></div>
+      <div class="featured-build-grid" id="featured-build-grid"></div>
+      <section id="featured-build-detail" class="featured-build-detail" aria-live="polite" hidden></section>
+    </section>
+
+    <details class="project-library">
+      <summary><span><strong>More guided project blueprints</strong><small>Browse embedded systems projects, firmware examples, and debugging notes.</small></span><b aria-hidden="true">＋</b></summary>
+
+    <div class="two-col-layout">
+      <aside class="two-col-sidebar" aria-label="Project selector">
+        <div class="proj-sidebar-heading">Filter by Difficulty</div>
+        <div class="proj-filter-pills" id="proj-filter-pills" role="tablist" aria-label="Difficulty filter">
+          <button type="button" class="pill-tab active" data-diff="all">All (11)</button>
+          <button type="button" class="pill-tab" data-diff="beginner">Beginner</button>
+          <button type="button" class="pill-tab" data-diff="intermediate">Intermediate</button>
+          <button type="button" class="pill-tab" data-diff="advanced">Advanced</button>
+        </div>
+
+        <div class="proj-sidebar-heading" id="proj-sidebar-count">Embedded projects · 11</div>
+        <div class="proj-list" id="proj-sidebar-list"></div>
+      </aside>
+
+      <section class="two-col-main" id="proj-detail-mount" aria-live="polite"></section>
+    </div>
+    </details>
+  </main>
+
+  <script src="shared/platform.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/featured-blueprints.js"></script>
+</body>
+</html>

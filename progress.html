@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Paths, Progress &amp; Component Library — CircuitLab Studio</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <style>
+    .progress-section {
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-mastery {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 240px;
+    }
+
+    .mastery-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      background: conic-gradient(var(--accent-teal) calc(var(--pct, 0) * 1%), var(--border) 0);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .mastery-ring::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+    }
+
+    .mastery-ring span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-card-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-count {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-teal);
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Learning Paths */
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .path-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .path-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .path-header h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .path-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .path-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .path-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .path-step.done {
+      border-color: rgba(22, 163, 74, 0.45);
+      background: rgba(22, 163, 74, 0.06);
+    }
+
+    .path-step-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .path-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--border);
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .path-step.done .path-step-num {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .path-step-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .path-step-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Badges Gallery */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .badge-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .badge-card.unlocked {
+      border-color: rgba(0, 135, 143, 0.55);
+      background: linear-gradient(180deg, rgba(0, 135, 143, 0.06), var(--bg-panel));
+    }
+
+    .badge-card.locked {
+      opacity: 0.68;
+      filter: grayscale(0.75);
+    }
+
+    .badge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .badge-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .badge-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Component Library */
+    .lib-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .lib-search {
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    .lib-search:focus {
+      outline: 2px solid var(--accent-teal);
+      outline-offset: 1px;
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    .comp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comp-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .comp-ident {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comp-icon {
+      font-size: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .comp-name {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .comp-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .comp-block-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .pin-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pin-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .prop-list {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      word-break: break-word;
+    }
+
+    /* Data & Backup */
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .backup-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .backup-card h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+
+    .backup-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-red-hover);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+
+  <main class="page-shell">
+    <!-- Hero -->
+    <section class="page-hero">
+      <div>
+        <h1>🏆 Learning Paths, Progress &amp; Component Library</h1>
+        <p>
+          Track your mastery across MCU architecture, electronics fundamentals, C/C++ coding experiments,
+          and embedded project blueprints. Explore all <span id="hero-part-count">41</span> hardware components or back up your progress and 3D circuits.
+        </p>
+      </div>
+      <div class="hero-mastery" id="hero-mastery">
+        <div class="mastery-ring" id="mastery-ring" style="--pct: 0">
+          <span id="mastery-pct">0%</span>
+        </div>
+        <div>
+          <div style="font-weight: 800; font-size: 14px;" id="mastery-summary">0 / 44 Modules</div>
+          <div style="font-size: 12px; color: var(--text-muted);" id="mastery-sub">0 / 7 Badges · 0 / 2 Quizzes</div>
+          <button type="button" class="min-toggle-btn" data-min-all-btn data-min-scope="main" style="margin-top:6px;">− Minimize Extra Sections</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overall Learning Dashboard -->
+    <section class="progress-section" data-min-section="prog-dashboard" aria-labelledby="heading-dashboard">
+      <div class="section-header">
+        <h2 id="heading-dashboard">📊 Overall Learning Dashboard</h2>
+        <span class="badge-chip teal" id="last-updated-chip">Not started yet</span>
+      </div>
+      <div class="dashboard-grid" id="dashboard-grid"></div>
+    </section>
+
+    <!-- Guided Learning Paths -->
+    <section class="progress-section" data-min-section="prog-paths" aria-labelledby="heading-paths">
+      <div class="section-header">
+        <h2 id="heading-paths">🧭 Guided Learning Paths</h2>
+        <div class="pill-tabs" id="path-filter-tabs" style="margin-bottom: 0;">
+          <button type="button" class="pill-tab active" data-path="all">All Tracks</button>
+          <button type="button" class="pill-tab" data-path="beginner">Beginner</button>
+          <button type="button" class="pill-tab" data-path="intermediate">Intermediate</button>
+          <button type="button" class="pill-tab" data-path="advanced">Advanced</button>
+        </div>
+      </div>
+      <div class="path-grid" id="paths-grid"></div>
+    </section>
+
+    <!-- Earned Badges -->
+    <section class="progress-section" data-min-section="prog-badges" aria-labelledby="heading-badges">
+      <div class="section-header">
+        <h2 id="heading-badges">🏅 Earned Badges</h2>
+        <span class="badge-chip green" id="badges-count-chip">0 / 7 Unlocked</span>
+      </div>
+      <div class="badges-grid" id="badges-grid"></div>
+    </section>
+
+    <!-- Searchable Component Library -->
+    <section class="progress-section card" data-min-section="prog-comps" aria-labelledby="heading-components">
+      <div class="section-header">
+        <h2 id="heading-components">🧩 Searchable Component Library</h2>
+        <span class="badge-chip teal" id="comp-count-chip">41 Components</span>
+      </div>
+      <div class="lib-controls">
+        <input
+          type="search"
+          id="comp-search"
+          class="lib-search"
+          placeholder="Search components, pins (I2C, PWM, Trig...), or properties..."
+          aria-label="Search component library"
+        />
+        <div class="pill-tabs" id="comp-category-tabs" style="margin-bottom: 0;">
+          <button type="button" class="pill-tab active" data-cat="all">All</button>
+          <button type="button" class="pill-tab" data-cat="basic">Basic I/O</button>
+          <button type="button" class="pill-tab" data-cat="sensor">Sensors</button>
+          <button type="button" class="pill-tab" data-cat="display">Displays</button>
+          <button type="button" class="pill-tab" data-cat="motor">Motors</button>
+        </div>
+      </div>
+      <div class="comp-grid" id="comp-grid"></div>
+    </section>
+
+    <!-- Data & Backup -->
+    <section class="progress-section" data-min-section="prog-backup" aria-labelledby="heading-backup">
+      <div class="section-header">
+        <h2 id="heading-backup">💾 Data &amp; Backup</h2>
+        <span class="badge-chip" id="circuits-count-chip">0 Saved 3D Circuits</span>
+      </div>
+      <div class="backup-grid">
+        <div class="card backup-card">
+          <div>
+            <h3>📤 Export Progress JSON</h3>
+            <p>Download your completed lessons, quiz scores, and earned badges as a portable JSON backup.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-export-progress">Download Progress JSON</button>
+        </div>
+
+        <div class="card backup-card">
+          <div>
+            <h3>📥 Import / Restore Progress</h3>
+            <p>Restore progress from a previously exported CircuitLab JSON file. Updates badges automatically.</p>
+          </div>
+          <div>
+            <input type="file" id="input-import-progress" accept=".json,application/json" style="display: none;" />
+            <button type="button" class="btn btn-secondary" id="btn-import-progress">Choose JSON File to Restore</button>
+          </div>
+        </div>
+
+        <div class="card backup-card">
+          <div>
+            <h3>🔌 Export All Saved 3D Circuits</h3>
+            <p>Back up all custom 3D circuits stored in <code>circuitlab_studio_v5</code> from your browser.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-export-circuits">Export 3D Circuits JSON</button>
+        </div>
+
+        <div class="card backup-card">
+          <div>
+            <h3>🗑️ Reset Progress</h3>
+            <p>Clear all tracked module completions, quiz scores, and badges. Saved 3D circuits are kept.</p>
+          </div>
+          <button type="button" class="btn btn-danger" id="btn-reset-progress">Reset All Progress</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="shared/platform.js"></script>
+  <script src="data/components.js"></script>
+  <script src="js/progress.js"></script>
+</body>
+</html>

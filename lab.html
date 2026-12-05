@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CircuitLab Studio — Interactive Breadboard &amp; 3D Microcontroller Lab</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="platform-nav-mount"></div>
+
+    <!-- Compact Single-Strip Lab Header: MCUs + Mode Switch + Project + Simulation -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-toggle-palette" class="btn btn-secondary btn-sm mobile-only-btn" title="Sensors &amp; Parts Library">🧩 Parts</button>
+        <div class="board-picker">
+          <span class="board-picker-label">MCU</span>
+          <nav class="board-pills" id="board-pills" aria-label="Select microcontroller board"></nav>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="view-mode-switch" role="group" aria-label="Workspace View">
+          <button id="btn-mode-bb" class="mode-pill active" title="Build, reposition sensors &amp; connect wires on the 830-point breadboard">🔌 Breadboard</button>
+          <button id="btn-mode-3d" class="mode-pill" title="View complete 3D Breadboard, MCU, Sensors &amp; Jumper Wires">🧊 3D Circuit</button>
+          <button id="btn-mode-explore" class="mode-pill" title="Inspect MCU hardware, PCB traces &amp; clickable chip parts">🔬 Explore MCUs</button>
+        </div>
+
+        <div class="proj-bar-top">
+          <select id="project-select" aria-label="Active Project"></select>
+          <button id="btn-new-project" class="btn btn-secondary btn-sm" title="Create New Circuit">+ New</button>
+          <button id="btn-save-circuit" class="btn btn-secondary btn-sm" title="Save Circuit">💾</button>
+          <button id="btn-export-circuit" class="btn btn-secondary btn-sm" title="Export JSON &amp; .ino">⬇ Export</button>
+          <button id="btn-delete-project" class="btn btn-ghost btn-sm text-danger" title="Delete Project">✕</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-help" class="btn btn-ghost btn-sm" title="Keyboard Shortcuts &amp; Help">?</button>
+        <button id="btn-toggle-audio" class="btn btn-secondary btn-sm" title="Toggle Circuit Audio (Piezo Buzzer)">🔊 Audio</button>
+        <button id="btn-reset-circuit" class="btn btn-secondary btn-sm" title="Reset Simulation">↺ Reset</button>
+        <button id="btn-run-sim" class="btn btn-red">▶ Start Sim</button>
+        <button id="btn-stop-sim" class="btn btn-dark hidden">■ Stop</button>
+      </div>
+    </header>
+
+    <!-- 4-Zone Clean Engineering Lab Workspace -->
+    <main id="lab-grid" class="lab-grid">
+      <button id="btn-expand-left" class="panel-reopen-pill left hidden" title="Show Sensors &amp; Parts Library">▶ Parts</button>
+      <button id="btn-expand-right" class="panel-reopen-pill right hidden" title="Show Inspector Panel">◀ Inspector</button>
+
+      <!-- LEFT PANEL: Searchable Sensors & Parts Library -->
+      <aside id="left-palette-pane" class="left-palette-pane">
+        <div class="left-pane-head">
+          <span class="section-label">Sensors &amp; Parts · <span id="component-total">41</span></span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button id="btn-collapse-left" class="btn btn-ghost btn-xs desktop-only-btn" title="Collapse Parts Library">◀</button>
+            <button id="btn-close-palette" class="btn btn-ghost btn-xs mobile-only-btn">✕</button>
+          </div>
+        </div>
+        <div class="left-pane-body">
+          <input type="text" id="comp-search" class="comp-search" placeholder="Search DHT22, Agarbatti, ultrasonic, soil..." />
+          <div class="cat-pills" id="cat-pills">
+            <button class="cat-pill active" data-cat="all">All</button>
+            <button class="cat-pill" data-cat="sensor">Sensors</button>
+            <button class="cat-pill" data-cat="basic">Basic</button>
+            <button class="cat-pill" data-cat="display">Displays</button>
+            <button class="cat-pill" data-cat="motor">Motors</button>
+          </div>
+          <div class="palette-tip">Drag onto breadboard or click to add</div>
+          <div id="component-palette" class="palette-grid"></div>
+
+          <div class="lab-sub-section" data-min-section="lab-templates" style="margin-top:8px;">
+            <div class="min-head min-section-header" style="margin-bottom:6px;">
+              <span class="section-label">Ready Connected Circuits</span>
+            </div>
+            <div id="template-list" class="template-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE + COMPACT DIAGNOSTICS/SERIAL -->
+      <section class="center-column">
+        <section id="stage-pane" class="stage-pane">
+          <section id="guided-tutorial-bar" class="guided-tutorial-bar hidden" aria-live="polite"></section>
+          <!-- Mode 1: Interactive 830-Point Breadboard Lab -->
+          <div id="workbench-viewport" class="workbench-viewport">
+            <div class="wire-2d-bar">
+              <div class="wb-tools-left">
+                <button id="btn-undo" class="btn btn-secondary btn-xs" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+                <button id="btn-redo" class="btn btn-secondary btn-xs" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+                <span class="tool-sep"></span>
+                <button id="btn-wb-rotate" class="btn btn-secondary btn-xs" title="Rotate Selected (R)">↻ Rotate</button>
+                <button id="btn-wb-dup" class="btn btn-secondary btn-xs" title="Duplicate (Ctrl+D)">⧉ Dup</button>
+                <button id="btn-wb-del" class="btn btn-ghost btn-xs text-danger" title="Delete (Del)">🗑 Del</button>
+                <span class="tool-sep"></span>
+                <button id="btn-wb-zoom-in" class="btn btn-ghost btn-xs" title="Zoom In">＋</button>
+                <button id="btn-wb-zoom-out" class="btn btn-ghost btn-xs" title="Zoom Out">－</button>
+                <button id="btn-wb-fit" class="btn btn-secondary btn-xs" title="Fit to Screen (F)">⤢ Fit</button>
+                <span class="tool-sep"></span>
+                <button id="btn-guided-tutorials" class="btn btn-secondary btn-xs" title="Step-by-step zero-hardware guided tutorials">🎓 Tutorials</button>
+                <button id="btn-focus-lab" class="btn btn-secondary btn-xs" title="Minimize side panels &amp; console to focus on workspace">⛶ Focus</button>
+              </div>
+              <div class="wb-tools-right">
+                <button id="btn-auto-wire-all" class="btn btn-primary btn-xs" title="Automatically connect sensor power rails &amp; GPIO pins">⚡ Auto-Wire Sensors</button>
+                <span class="wire-label-mini">Wire:</span>
+                <div id="wire-color-picker" class="wire-colors"></div>
+                <button id="btn-clear-wires" class="btn btn-ghost btn-xs">Clear Wires</button>
+              </div>
+            </div>
+            <div class="wb-status-strip">
+              <span id="wiring-status">Zero-hardware mode ready · Drag parts onto breadboard, click holes to wire, or launch Tutorials</span>
+              <span id="wb-probe-pill" class="wb-probe-pill" title="Virtual bench power &amp; signal telemetry">⚡ Virtual Bench: 3.3V / 5V USB</span>
+              <span class="wb-shortcut-hint">R: Rotate · Del: Delete · F: Fit · Ctrl+Z/Y</span>
+            </div>
+            <div id="workbench-stage" class="workbench-stage-svg"></div>
+          </div>
+
+          <!-- Mode 2 & 3: Interactive 3D Hardware & Circuit Stage -->
+          <div id="viewport-3d" class="viewport-3d hidden">
+            <svg id="leader-svg" class="leader-svg"></svg>
+            <div id="hotspot-layer" class="hotspot-layer"></div>
+            <div id="micro-hover-badge" class="micro-hover-badge hidden"></div>
+
+            <div id="schematic-card" class="schematic-card hidden">
+              <div class="schematic-head">
+                <span id="schematic-title">SCHEMATIC · LIVE CIRCUIT</span>
+                <button id="btn-close-schematic" class="btn btn-ghost btn-xs">✕</button>
+              </div>
+              <div id="schematic-body" class="schematic-body"></div>
+            </div>
+
+            <div class="floating-controls">
+              <button id="btn-turn-left" class="float-btn" title="Turn Left 90° (Q)">↶</button>
+              <button id="btn-turn-right" class="float-btn" title="Turn Right 90° (E)">↷</button>
+              <button id="btn-zoom-in" class="float-btn" title="Zoom In (+)">＋</button>
+              <button id="btn-zoom-out" class="float-btn" title="Zoom Out (-)">－</button>
+              <span class="float-sep"></span>
+              <button id="btn-explode-3d" class="float-btn">✨ Explode</button>
+              <button id="btn-toggle-labels" class="float-btn">🏷️ Labels</button>
+              <button id="btn-toggle-flow" class="float-btn active">⚡ Flow</button>
+              <button id="btn-toggle-schematic" class="float-btn">📐 Schematic</button>
+              <button id="btn-toggle-wires" class="float-btn active">〰️ Wires</button>
+              <button id="btn-focus-3d" class="float-btn" title="Minimize side panels &amp; console to maximize 3D view">⛶ Focus</button>
+              <button id="btn-reset-view" class="float-btn">↺ Reset View</button>
+            </div>
+
+            <div class="controls-legend">
+              Drag to orbit · Scroll to zoom · Click any chip or sensor in 3D to see its name, pins &amp; wiring
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM PANEL: Serial Monitor & Smart Thermal/Fire Risk Analyzer -->
+        <section id="bottom-console-drawer" class="bottom-console-drawer">
+          <div class="bottom-drawer-bar">
+            <div class="bottom-tabs">
+              <button class="bottom-tab active" data-bottom-tab="diagnostics">🛡️ Safety &amp; Fire Risk <span id="diag-badge" class="diag-count ok">0</span></button>
+              <button class="bottom-tab" data-bottom-tab="serial">📟 Serial Monitor</button>
+              <span class="sim-disclaimer-mini">Rule checks flag common shorts, overloads, and voltage mismatches. Always verify part ratings before real hardware.</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="btn-clear-serial" class="btn btn-ghost btn-xs">Clear Log</button>
+              <button id="btn-toggle-drawer" class="btn btn-secondary btn-xs" title="Expand or collapse console">▾</button>
+            </div>
+          </div>
+          <div id="bottom-pane-diagnostics" class="bottom-pane active">
+            <div id="diagnostics-list" class="diagnostics-list"></div>
+          </div>
+          <div id="bottom-pane-serial" class="bottom-pane">
+            <div id="serial-output" class="serial-output-drawer"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- RIGHT PANEL: Inspector, MCU Components, Code & Recipes -->
+      <aside class="side-pane">
+        <div class="studio-tabs">
+          <button class="studio-tab active" data-studio-tab="components">🎛️ Inspector</button>
+          <button class="studio-tab" data-studio-tab="anatomy">🔍 MCU Parts</button>
+          <button class="studio-tab" data-studio-tab="code">💻 Code</button>
+          <button class="studio-tab" data-studio-tab="chatbot">🧭 Builds</button>
+          <button id="btn-collapse-right" class="btn btn-ghost btn-xs desktop-only-btn" title="Collapse Inspector" style="margin-right:4px;">▶</button>
+        </div>
+
+        <!-- TAB 1: Selected Sensor/Part, Position Control, Stimulus Props & Pin List -->
+        <div id="tab-components" class="studio-content active">
+          <div id="safety-summary-card"></div>
+          <div id="selected-inspector"></div>
+          <div class="lab-sub-section" data-min-section="lab-connected-parts">
+            <div class="min-head min-section-header" style="margin-bottom:6px;">
+              <span class="section-label">Connected Parts (<span id="comp-count-lbl">0</span>)</span>
+            </div>
+            <div id="active-comp-controls" class="active-comp-controls"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MCU Components, Real Board Photo & Resources -->
+        <div id="tab-anatomy" class="studio-content">
+          <div class="board-intro-card" data-min-section="lab-board-intro">
+            <div class="board-intro-top min-head">
+              <div>
+                <h1 id="board-title-heading">ESP32 DevKit V1</h1>
+                <div id="board-chip-sub" class="board-chip-sub"></div>
+              </div>
+              <span id="board-volt-pill" class="volt-pill">3.3V</span>
+            </div>
+            <img id="board-photo" class="board-photo-wide hidden" alt="Hardware photo of selected MCU board" />
+            <p id="board-overview-text" class="board-overview-text"></p>
+          </div>
+
+          <div id="micro-detail-box"></div>
+          <div class="lab-sub-section" data-min-section="lab-micro-parts">
+            <div class="min-head min-section-header" style="margin-bottom:6px;">
+              <span class="section-label">Board Micro-Components (Click in 3D or below)</span>
+            </div>
+            <div id="micro-list" class="micro-list"></div>
+          </div>
+
+          <div class="lab-sub-section" data-min-section="lab-pinout">
+            <div class="min-head min-section-header" style="margin-bottom:6px;">
+              <span class="section-label">GPIO Pinout (Click in Idle to Toggle)</span>
+            </div>
+            <div id="pinout-table" class="pinout-table"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Code Editor -->
+        <div id="tab-code" class="studio-content code-serial-stack">
+          <div class="code-toolbar">
+            <span class="lang-badge">Live Simulator Sketch</span>
+            <button id="btn-load-sample-code" class="btn btn-ghost btn-xs">Load Blink Example</button>
+          </div>
+          <textarea id="code-editor" class="code-editor" spellcheck="false"></textarea>
+        </div>
+
+        <!-- TAB 4: Guided Recipes -->
+        <div id="tab-chatbot" class="studio-content chatbot-panel">
+          <p class="hint-text" style="padding:8px 12px 0;">Pick a quick circuit preset to auto-place sensors, wire jumper connections, and test in 3D:</p>
+          <div class="chat-quick-chips">
+            <button class="chat-chip" data-prompt="Build a smart plant watering system">🪴 Plant + Water Jar</button>
+            <button class="chat-chip" data-prompt="Create an MQ-2 relative signal demo">🪔 Smoke + Agarbatti</button>
+            <button class="chat-chip" data-prompt="Build an ESP32 weather and humidity station">🌦️ Weather Station</button>
+            <button class="chat-chip" data-prompt="Make an RFID smart door lock">💳 RFID Lock</button>
+            <button class="chat-chip" data-prompt="Generate code for my current circuit">⚡ Code My Circuit</button>
+          </div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-input-bar">
+            <input type="text" id="chat-input" placeholder="e.g. ultrasonic parking, plant watering..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Build</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="modal-new-project" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Create New Circuit Project</h2>
+        <button id="btn-close-modal" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <form id="form-new-project" class="modal-body">
+        <label class="form-field">
+          <span>Project Name</span>
+          <input type="text" id="new-project-name" placeholder="e.g. Smart Weather &amp; Smoke Monitor" required />
+        </label>
+        <label class="form-field">
+          <span>Microcontroller Board</span>
+          <select id="new-project-board"></select>
+        </label>
+        <label class="form-field">
+          <span>Starting Setup</span>
+          <select id="new-project-starter">
+            <option value="empty">Blank Breadboard</option>
+            <option value="blink">Blink Onboard LED</option>
+          </select>
+        </label>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="modal-help" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>CircuitLab Shortcuts &amp; Guide</h2>
+        <button id="btn-close-help" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-table">
+          <div class="shortcut-row"><span>Rotate selected or dragged sensor</span><span><kbd>R</kbd> / <kbd>Shift+R</kbd></span></div>
+          <div class="shortcut-row"><span>Undo / Redo breadboard action</span><span><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></span></div>
+          <div class="shortcut-row"><span>Duplicate / Delete selected item</span><span><kbd>Ctrl+D</kbd> / <kbd>Del</kbd></span></div>
+          <div class="shortcut-row"><span>Fit breadboard to view</span><span><kbd>F</kbd></span></div>
+          <div class="shortcut-row"><span>Switch jumper wire color</span><span><kbd>1</kbd>–<kbd>8</kbd></span></div>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+          <strong>Wiring risk checks:</strong> The simulator checks common power-ground shorts, conflicting supply rails, missing LED resistors, resistor power, and direct motor GPIO drive. These rules cannot predict every circuit fault; verify each part's ratings and wiring before powering real hardware.<br/>
+          <strong>3D Interaction:</strong> Click any chip, pin, or sensor in 3D to see its label and inspect every jumper wire on the right panel.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/boards.js"></script>
+  <script src="data/components.js"></script>
+  <script src="data/templates.js"></script>
+  <script src="engine/breadboard.js"></script>
+  <script src="engine/history.js"></script>
+  <script src="engine/simulator.js"></script>
+  <script src="engine/chatbot.js"></script>
+  <script src="engine/svgWorkbench.js"></script>
+  <script src="engine/scene3d.js"></script>
+  <script src="shared/platform.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electronics Fundamentals — CircuitLab Studio</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="resources.css" />
+  <link rel="stylesheet" href="flowcharts.css" />
+  <style>
+    /* Fundamentals-specific styles using platform.css design tokens */
+    .fund-hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .fund-progress-box {
+      min-width: 210px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .fund-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .lesson-nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .lesson-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lesson-nav-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lesson-nav-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .lesson-nav-item.active {
+      background: var(--bg-hover);
+      border-color: var(--accent-teal);
+    }
+
+    .lesson-nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .lesson-nav-item.active .lesson-nav-num {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #fff;
+    }
+
+    html.dark .lesson-nav-item.active .lesson-nav-num {
+      color: #082f33;
+    }
+
+    .lesson-nav-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lesson-nav-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lesson-nav-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .lesson-done-dot {
+      font-size: 13px;
+      color: var(--accent-green);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .lesson-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .lesson-title-wrap h2 {
+      margin: 4px 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .lesson-desc {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .complete-btn {
+      white-space: nowrap;
+    }
+
+    .complete-btn.completed {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    /* Interactive Controls & Readouts */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.15fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .lab-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-field {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-teal);
+    }
+
+    .slider-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .text-input,
+    .select-input {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .select-input {
+      font-family: var(--font-sans);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .visual-stage {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .visual-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .data-table th {
+      background: var(--bg-subtle);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .data-table tr.active-row {
+      background: rgba(0, 135, 143, 0.16);
+      font-weight: 700;
+    }
+
+    /* Resistor Color Band Picker */
+    .band-selectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .band-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .band-col-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .swatch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 2px rgba(0, 135, 143, 0.25);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Logic Gate Toggles & Bit Boxes */
+    .toggle-btn {
+      min-width: 84px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.high {
+      background: rgba(22, 163, 74, 0.16);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .bit-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 560px) {
+      .bit-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .bit-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all 0.15s ease;
+    }
+
+    .bit-box.on {
+      background: rgba(0, 135, 143, 0.18);
+      border-color: var(--accent-teal);
+    }
+
+    .bit-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bit-weight {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .lesson-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-wrap {
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <div>
+        <h1>📐 Electronics Fundamentals</h1>
+        <p>Master the 11 core laws, components, and circuit building blocks through interactive calculators, live SVG schematics, and real-time waveform plots.</p>
+      </div>
+      <div class="fund-hero-stats">
+        <div class="fund-progress-box">
+          <div class="fund-progress-label">
+            <span>Section Progress</span>
+            <span id="fund-progress-text">0 / 11</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="fund-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="two-col-layout">
+      <aside class="two-col-sidebar" aria-label="Fundamentals lessons">
+        <div class="lesson-nav-header">
+          <span>11 Core Modules</span>
+          <span id="sidebar-done-count">0/11</span>
+        </div>
+        <nav id="lesson-nav-list" class="lesson-nav-list"></nav>
+      </aside>
+
+      <section id="lesson-main" class="two-col-main" aria-live="polite"></section>
+    </div>
+    <section id="fund-quiz-mount"></section>
+    <section class="trusted-resources" data-min-section="fund-resources" aria-labelledby="fund-resources-title"><header><p class="resource-kicker">EXPANDED ELECTRONICS STUDY LIBRARY · BEGINNER TO ADVANCED</p><h2 id="fund-resources-title">Datasheets, Textbooks &amp; Engineering References</h2><p>Go beyond formulas with verified engineering application notes, safety standards, and component guides.</p></header><div class="trusted-resource-grid"><a href="https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law" target="_blank" rel="noopener noreferrer"><strong>SparkFun: Voltage, Current &amp; Ohm's Law</strong><span>Beginner · Interactive voltage, current &amp; resistor intuition ↗</span></a><a href="https://www.khanacademy.org/science/electrical-engineering/ee-circuit-analysis-topic" target="_blank" rel="noopener noreferrer"><strong>Khan Academy: Circuit Analysis</strong><span>Beginner–Intermediate · KVL, KCL, dividers &amp; DC networks ↗</span></a><a href="https://docs.arduino.cc/learn/" target="_blank" rel="noopener noreferrer"><strong>Arduino Learn &amp; Electronics Guides</strong><span>Beginner · Digital pins, pull-ups, buttons &amp; breadboard basics ↗</span></a><a href="https://learn.sparkfun.com/tutorials/voltage-dividers" target="_blank" rel="noopener noreferrer"><strong>Voltage Dividers &amp; Level Shifting</strong><span>Intermediate · Safely interfacing 5V sensors with 3.3V MCUs ↗</span></a><a href="https://learn.sparkfun.com/tutorials/transistors" target="_blank" rel="noopener noreferrer"><strong>Transistors &amp; Inductive Switching</strong><span>Intermediate · BJT/MOSFET high-current loads &amp; flyback clamping ↗</span></a><a href="https://www.ti.com/lit/an/sloa024b/sloa024b.pdf" target="_blank" rel="noopener noreferrer"><strong>TI Op-Amp &amp; Filter Handbook (PDF)</strong><span>Advanced · Unity-gain buffers, gains &amp; bandwidth limits ↗</span></a></div></section>
+  </main>
+
+  <script src="shared/platform.js"></script>
+  <script src="js/flowcharts.js"></script>
+  <script src="js/fundamentals.js"></script>
+</body>
+</html>

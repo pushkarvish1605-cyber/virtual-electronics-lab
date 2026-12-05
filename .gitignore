@@ -1,0 +1,18 @@
+# Local backend server logs
+serve.out.log
+serve.err.log
+server.out.log
+server.err.log
+*.log
+*.log.1
+
+# Runtime backend state files
+data/state-progress.json
+data/state-circuits.json
+data/*.tmp
+
+# Dependencies / Netlify / OS files
+node_modules/
+.netlify/
+.DS_Store
+Thumbs.db

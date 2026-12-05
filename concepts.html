@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCU Concepts — CircuitLab Studio</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="resources.css" />
+  <link rel="stylesheet" href="flowcharts.css" />
+  <style>
+    .concepts-hero-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+    }
+
+    .concepts-hero-stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .concept-nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .concept-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .concept-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .concept-nav-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+
+    .concept-nav-item.active {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border-color: var(--accent-teal);
+    }
+
+    html.dark .concept-nav-item.active {
+      background: var(--accent-teal-dark);
+      color: #082f33;
+    }
+
+    .concept-nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .concept-nav-item.active .concept-nav-num {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: transparent;
+      color: inherit;
+    }
+
+    .concept-nav-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .concept-nav-check {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    .concept-nav-item.active .concept-nav-check {
+      color: inherit;
+    }
+
+    .concept-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .concept-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .concept-title-row h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .concept-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .concept-prose {
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.65;
+      margin: 0 0 14px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .spec-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .spec-tile-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .spec-tile-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .exp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .exp-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+      flex: 1;
+    }
+
+    .exp-control-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exp-control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+    }
+
+    .exp-control-group select,
+    .exp-control-group input[type="text"] {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    .exp-canvas-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .exp-canvas {
+      display: block;
+      width: 100%;
+      height: 200px;
+    }
+
+    .exp-readout-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .exp-readout {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .exp-readout-k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .exp-readout-v {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .concept-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .concept-actions-left,
+    .concept-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-completed-state {
+      background: rgba(22, 163, 74, 0.14);
+      border-color: rgba(22, 163, 74, 0.45);
+      color: var(--accent-green);
+    }
+
+    .led-preview-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      transition: background 0.08s ease, box-shadow 0.08s ease;
+      margin: 0 auto;
+    }
+
+    .proto-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 12px;
+    }
+
+    .proto-table th,
+    .proto-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .proto-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+    }
+
+    .proto-table tr.proto-active {
+      background: var(--bg-hover);
+      font-weight: 700;
+    }
+
+    .mem-bar-stack {
+      display: flex;
+      height: 28px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      margin: 8px 0;
+    }
+
+    .mem-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 4px;
+      transition: width 0.2s ease;
+    }
+
+    @media (max-width: 720px) {
+      .concept-actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .concept-actions-left,
+      .concept-actions-right {
+        justify-content: space-between;
+      }
+
+      .exp-canvas {
+        height: 170px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <div>
+        <h1>🧠 Microcontroller Learning Environment</h1>
+        <p>Master the 11 core embedded systems concepts—from push-pull GPIO and PWM to hardware interrupts, communication buses, and MCU memory architecture—with live interactive experiments.</p>
+      </div>
+      <div class="concepts-hero-stats">
+        <div class="concepts-hero-stats-row">
+          <span>MCU Concepts Mastery</span>
+          <span id="concepts-progress-text">0 / 11</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="concepts-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="two-col-layout">
+      <aside class="two-col-sidebar" aria-label="Microcontroller concepts list">
+        <div class="concept-nav-header">
+          <span>11 Core Modules</span>
+          <span id="sidebar-done-badge">0%</span>
+        </div>
+        <div class="concept-nav-list" id="concept-nav-list"></div>
+      </aside>
+
+      <section class="two-col-main" id="concept-detail-mount" aria-live="polite"></section>
+    </div>
+    <section id="concepts-quiz-mount"></section>
+    <section id="concepts-flowcharts-mount"></section>
+    <section class="trusted-resources" data-min-section="concepts-resources" aria-labelledby="mcu-resources-title"><header><p class="resource-kicker">OFFICIAL SILICON &amp; PERIPHERAL DOCUMENTATION</p><h2 id="mcu-resources-title">Microcontroller Datasheets, Reference Manuals &amp; SDKs</h2><p>Every pin limit, clock tree, and peripheral behavior in this platform comes directly from official silicon documentation.</p></header><div class="trusted-resource-grid"><a href="https://docs.arduino.cc/hardware/uno-rev3/" target="_blank" rel="noopener noreferrer"><strong>Arduino Uno R3</strong><span>ATmega328P pinout, schematic &amp; USB bridge ↗</span></a><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/get-started-devkitc.html" target="_blank" rel="noopener noreferrer"><strong>ESP32 DevKitC Reference</strong><span>Official GPIO map, strapping &amp; power rails ↗</span></a><a href="https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-c-sdk.pdf" target="_blank" rel="noopener noreferrer"><strong>Raspberry Pi Pico / RP2040</strong><span>Dual Cortex-M0+ SDK, PIO &amp; C/C++ reference ↗</span></a><a href="https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf" target="_blank" rel="noopener noreferrer"><strong>ESP8266EX NodeMCU Datasheet</strong><span>SPI Flash, UART, PWM &amp; RF ratings ↗</span></a><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2c.html" target="_blank" rel="noopener noreferrer"><strong>I2C Controller Reference</strong><span>Pull-ups, open-drain timing &amp; multi-slave buses ↗</span></a><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc/index.html" target="_blank" rel="noopener noreferrer"><strong>SAR ADC &amp; Calibration</strong><span>Noise attenuation &amp; eFuse voltage mapping ↗</span></a><a href="https://www.ti.com/lit/an/slva704/slva704.pdf" target="_blank" rel="noopener noreferrer"><strong>TI I2C Bus App Note (SLVA704)</strong><span>Pull-up sizing &amp; bus capacitance calculator ↗</span></a><a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf" target="_blank" rel="noopener noreferrer"><strong>RP2040 Silicon Datasheet</strong><span>Deep-dive hardware registers, DMA &amp; PIO ↗</span></a></div></section>
+  </main>
+
+  <script src="shared/platform.js"></script>
+  <script src="js/flowcharts.js"></script>
+  <script src="js/concepts.js"></script>
+</body>
+</html>

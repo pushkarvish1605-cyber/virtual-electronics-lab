@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CircuitLab Studio — Virtual Breadboard, 3D Microcontrollers &amp; Safe Circuit Simulation</title>
+  <meta name="description" content="Build circuits on a realistic 830-point virtual breadboard, inspect ESP32, Arduino Uno, ESP8266 and Raspberry Pi Pico in 3D, run interactive sensor demos, and verify wiring safety before touching real hardware." />
+  <meta property="og:title" content="CircuitLab Studio — Build &amp; Simulate Electronics Safely" />
+  <meta property="og:description" content="Interactive 3D microcontrollers, guided electronics projects, C/C++ coding lab, and real-time thermal/short circuit safety checks." />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#faf7f2" />
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="home.css" />
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+
+  <main class="home-shell">
+    <!-- 1. WARM HERO WITH PHOTOREALISTIC HARDWARE SWITCHER -->
+    <section class="home-hero reveal" aria-labelledby="home-title">
+      <div class="home-hero-copy">
+        <p class="home-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> CURIOSITY IN · WORKING HARDWARE OUT</p>
+        <h1 id="home-title">Build on a virtual<br /><span>breadboard.</span> Ship real ideas.</h1>
+        <p class="home-lede">
+          CircuitLab Studio lets you inspect realistic ESP32, Arduino Uno, ESP8266 &amp; Raspberry Pi Pico boards, snap sensors cleanly onto an 830-point breadboard, and catch wiring mistakes before powering real silicon.
+        </p>
+        <div class="home-actions">
+          <a class="home-button home-button-primary" href="lab.html">⚡ Open Circuit Lab <span aria-hidden="true">→</span></a>
+          <a class="home-button home-button-secondary" href="lab.html?mode=explore">🔬 Explore 3D MCUs</a>
+          <a class="home-button home-button-ghost" href="projects.html">Guided Projects</a>
+        </div>
+        <div class="home-trust-strip">
+          <span>✓ 41 Sensors &amp; Parts</span>
+          <span>✓ Live Sound &amp; 3D Props</span>
+          <span>✓ Smart Thermal &amp; 5V Guard</span>
+        </div>
+      </div>
+
+      <div class="home-hardware-stage">
+        <div class="hardware-photo-frame">
+          <div class="pcb-trace-overlay" aria-hidden="true"></div>
+          <span class="hw-live-pill"><i class="caption-pulse"></i> <strong id="hero-hw-badge">ESP32 DEVKIT V1 · 3.3V</strong></span>
+          <img id="hero-hw-img" src="assets/boards/esp32.jpg" alt="ESP32 DevKit V1 photorealistic microcontroller board" />
+          <div class="hw-spec-float">
+            <span id="hero-hw-spec1">Dual-Core 240 MHz</span>
+            <span id="hero-hw-spec2">18× ADC · Wi-Fi + BLE</span>
+          </div>
+        </div>
+        <div class="hw-thumb-strip" role="group" aria-label="Switch showcased microcontroller">
+          <button type="button" class="hw-thumb active" data-hw="esp32"><img src="assets/boards/esp32.jpg" alt="" /><span>ESP32</span></button>
+          <button type="button" class="hw-thumb" data-hw="arduino_uno"><img src="assets/boards/arduino-uno-pcb.svg" alt="" /><span>Uno R3</span></button>
+          <button type="button" class="hw-thumb" data-hw="esp8266"><img src="assets/boards/esp8266.webp" alt="" /><span>ESP8266</span></button>
+          <button type="button" class="hw-thumb" data-hw="pico"><img src="assets/boards/raspberry-pi-pico.jpeg" alt="" /><span>RPi Pico</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LEARNING PROGRESS BANNER -->
+    <section class="home-progress reveal" aria-label="Your learning progress">
+      <div class="progress-copy">
+        <span class="progress-kicker">YOUR ENGINEERING JOURNEY</span>
+        <strong>Pick up right where you left off</strong>
+        <span id="progress-summary">Lessons, quizzes, and saved 3D circuits stay backed up locally in your browser.</span>
+      </div>
+      <div class="progress-meter" role="progressbar" aria-label="Overall completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="home-progress-bar">
+        <span id="home-progress-fill"></span>
+      </div>
+      <div class="progress-count">
+        <strong id="home-progress-percent">0%</strong>
+        <span id="home-progress-count">0 items</span>
+      </div>
+      <a class="progress-link" href="progress.html">View dashboard <span aria-hidden="true">→</span></a>
+    </section>
+
+    <!-- 3. PERSPECTIVE, MOTTO, WHY USEFUL & WHAT CHANGES -->
+    <section class="home-story reveal" aria-labelledby="perspective-title">
+      <div class="home-story-intro">
+        <p class="home-eyebrow">WHY WE BUILT CIRCUITLAB STUDIO</p>
+        <h2 id="perspective-title">From nervous first wire to confident hardware maker.</h2>
+        <p>
+          Real electronics shouldn't start with a puff of smoke or a confusing 200-page PDF. Our perspective is simple: every learner deserves a warm, honest workbench where you can see which pin carries power, why a resistor protects an LED, and how code shapes physical signals in real time.
+        </p>
+        <div class="home-motto">
+          <span aria-hidden="true">✦</span>
+          <div>
+            <small>OUR CORE MOTTO</small>
+            <strong>Test every wire visually. Understand every signal. Never fear breaking a board while learning.</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-story-cards">
+        <article>
+          <div class="story-icon">🧭</div>
+          <h3>The Perspective</h3>
+          <p>Show boards as real hardware with labeled chips, copper traces, and color-coded jumper paths—not abstract magic boxes.</p>
+        </article>
+        <article>
+          <div class="story-icon">🛡️</div>
+          <h3>Why It Is Useful</h3>
+          <p>Pre-wire sensors cleanly, try virtual water, smoke, heat, and rain inputs, and review electrical warnings before experimenting with real hardware.</p>
+        </article>
+        <article>
+          <div class="story-icon">🚀</div>
+          <h3>What Changes It Brings</h3>
+          <p>Beginners move rapidly from blinking a single LED to mastering I2C OLED displays, ADCs, PWM servos, and safe multi-rail engineering.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. REAL PROJECTS RUNNING IN YOUR BROWSER (TINKERED-INSPIRED SHOWCASE) -->
+    <section class="home-section reveal" aria-labelledby="projects-showcase-title">
+      <div class="section-heading">
+        <div>
+          <p class="home-eyebrow">PRE-CONNECTED 3D PROJECTS &amp; INTERACTIVE BENCH PROPS</p>
+          <h2 id="projects-showcase-title">Real projects, wired in 3D before you buy a part.</h2>
+        </div>
+        <a href="projects.html" class="text-link">See all guided builds <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="home-proj-grid">
+        <article class="home-proj-card">
+          <div class="proj-card-tag">🪴 SOIL &amp; WATER JAR</div>
+          <h3>Plant Monitor + Virtual Water Jar</h3>
+          <p>Pour virtual water into the jar, watch the soil reading rise, and see the status LED + OLED respond live.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-primary btn-xs" href="lab.html?template=tpl-plant-jar&mode=3d">Open 3D Circuit →</a>
+            <a class="btn btn-ghost btn-xs" href="projects.html#blueprint=plant-monitor">Pour Water Demo</a>
+          </div>
+        </article>
+
+        <article class="home-proj-card">
+          <div class="proj-card-tag">💨 GAS &amp; SMOKE</div>
+          <h3>MQ-2 Smoke Alert + Virtual Smoke</h3>
+          <p>Raise the simulated sensor value to see the signal respond and hear the buzzer. No real smoke is used.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-primary btn-xs" href="lab.html?template=tpl-smoke-agarbatti&mode=3d">Open 3D Circuit →</a>
+            <a class="btn btn-ghost btn-xs" href="projects.html#blueprint=smoke-alarm">Open Smoke Demo</a>
+          </div>
+        </article>
+
+        <article class="home-proj-card">
+          <div class="proj-card-tag">🌡️ THERMAL &amp; IR</div>
+          <h3>IR Sensor Alarm + Virtual Heat</h3>
+          <p>Move a virtual IR input to watch the sensor value, protected indicator, and buzzer respond.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-primary btn-xs" href="lab.html?template=tpl-flame-lighter&mode=3d">Open 3D Circuit →</a>
+            <a class="btn btn-ghost btn-xs" href="projects.html#blueprint=thermal-watch">Try Heat Demo</a>
+          </div>
+        </article>
+
+        <article class="home-proj-card">
+          <div class="proj-card-tag">🌧️ RAIN &amp; WETNESS</div>
+          <h3>Rain Plate Surface Alert</h3>
+          <p>Adjust simulated surface wetness and see the OLED, current-limited LED, and buzzer react.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-primary btn-xs" href="lab.html?template=tpl-rain-alert&mode=3d">Open 3D Circuit →</a>
+            <a class="btn btn-ghost btn-xs" href="projects.html#blueprint=rain-watch">Rain Blueprint</a>
+          </div>
+        </article>
+
+        <article class="home-proj-card">
+          <div class="proj-card-tag">🌦️ CLIMATE &amp; HUMIDITY</div>
+          <h3>ESP32 Humidity &amp; Weather OLED</h3>
+          <p>Read DHT22 temperature &amp; humidity onto a crisp I2C SSD1306 display with clean breadboard wiring.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-primary btn-xs" href="lab.html?template=tpl-esp32-weather&mode=3d">Open 3D Circuit →</a>
+            <a class="btn btn-ghost btn-xs" href="projects.html#blueprint=weather-station">Weather Blueprint</a>
+          </div>
+        </article>
+
+        <article class="home-proj-card">
+          <div class="proj-card-tag">📡 ULTRASONIC SONAR</div>
+          <h3>HC-SR04 Ultrasonic Parking Radar</h3>
+          <p>Inspect time-of-flight acoustic echoes, 5V->3.3V divider protection, and sub-30cm proximity tones.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-primary btn-xs" href="lab.html?template=tpl-esp32-parking&mode=3d">Open 3D Circuit →</a>
+            <a class="btn btn-ghost btn-xs" href="projects.html#blueprint=parking-radar">Radar Blueprint</a>
+          </div>
+        </article>
+
+        <article class="home-proj-card has-photo">
+          <img class="proj-card-img" src="assets/blueprints/ultrasonic-rover.jpg" alt="Smart obstacle avoiding rover" loading="lazy" />
+          <div class="proj-card-tag">🤖 ROBOTICS CONCEPT</div>
+          <h3>Smart Rover &amp; FPV Avionics</h3>
+          <p>Study differential H-bridge motor drivers, IMU mixing, and safe battery isolation before mechanical assembly.</p>
+          <div class="proj-card-actions">
+            <a class="btn btn-secondary btn-xs" href="projects.html#blueprint=smart-rover">Inspect Rover &amp; Drone ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. EVERY BOARD MAKERS USE (INTERACTIVE MCU EXPLORER) -->
+    <section class="home-board-band reveal" aria-labelledby="boards-title">
+      <div class="board-band-copy">
+        <p class="home-eyebrow">PHOTOREALISTIC BOARDS · LABELED CHIP BY CHIP</p>
+        <h2 id="boards-title">Explore real MCU boards in 3D before wiring a pin.</h2>
+        <p>
+          Click directly on the silicon CPU, RF shield, AMS1117 voltage regulator, BOOT/EN switches, UART bridge, or yellow tantalum caps inside the dedicated <strong>Explore MCUs</strong> mode—every label appears only when you inspect that part.
+        </p>
+        <div class="board-band-selector" role="tablist" aria-label="Board family selector">
+          <button type="button" class="pill-tab active" data-board-card="esp32">ESP32 DevKit</button>
+          <button type="button" class="pill-tab" data-board-card="arduino_uno">Arduino Uno R3</button>
+          <button type="button" class="pill-tab" data-board-card="esp8266">ESP8266 NodeMCU</button>
+          <button type="button" class="pill-tab" data-board-card="pico">Raspberry Pi Pico</button>
+        </div>
+        <div class="board-band-details">
+          <h3 id="band-board-name">ESP32 DevKit V1 (30-Pin)</h3>
+          <p id="band-board-desc">Xtensa Dual-Core 240 MHz microcontroller with integrated Wi-Fi/BLE, 12-bit ADCs, hardware I2C/SPI/UART, and 3.3V logic rails.</p>
+          <a id="band-board-cta" class="home-button home-button-primary" href="lab.html?mode=explore">🔬 Inspect in Explore MCUs →</a>
+        </div>
+      </div>
+
+      <div class="board-band-preview">
+        <img id="band-board-img" src="assets/boards/esp32.jpg" alt="Selected microcontroller board" />
+      </div>
+    </section>
+
+    <!-- 6. CHECKED AGAINST PHYSICS BEFORE IT'S BUILT -->
+    <section class="home-safety-band reveal" aria-labelledby="physics-title">
+      <div class="section-heading">
+        <div>
+          <p class="home-eyebrow">SMART CIRCUIT PROTECTION · CATCH MISTAKES EARLY</p>
+          <h2 id="physics-title">Smart hazard detection flags shorts, heat &amp; fire risks live.</h2>
+        </div>
+      </div>
+      <div class="safety-feature-grid">
+        <div class="safety-pill-card">
+          <span class="safety-badge err">🔥 THERMAL &amp; WATTAGE GUARD</span>
+          <h3>Spots resistor overheating</h3>
+          <p>Calculates <code>P = V² / R</code> across branches and warns you in 3D whenever a tiny quarter-watt resistor crosses thermal dissipation limits.</p>
+        </div>
+        <div class="safety-pill-card">
+          <span class="safety-badge warn">⚡ 5V ↔ 3.3V RAIL SHIELD</span>
+          <h3>Catches voltage mismatches</h3>
+          <p>Alerts you when a 5V rail connects to a 3.3V pin or sensor signal exceeds ESP32 / Pico safe GPIO tolerances.</p>
+        </div>
+        <div class="safety-pill-card">
+          <span class="safety-badge err">⛔ SHORT &amp; POLARITY CHECK</span>
+          <h3>Flags PWR-GND &amp; LED arcs</h3>
+          <p>Instantly highlights direct power-to-ground shorts, reverse electrolytic capacitors, and LEDs missing current-limiting resistors.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LEARNING TRACKS -->
+    <section class="home-section reveal" aria-labelledby="paths-title">
+      <div class="section-heading">
+        <div>
+          <p class="home-eyebrow">STRUCTURED CURRICULUM FOR EVERY LEVEL</p>
+          <h2 id="paths-title">Learn step by step, at your own pace.</h2>
+        </div>
+      </div>
+      <div class="path-grid">
+        <a class="path-card path-card-fundamentals" href="learning.html">
+          <span class="path-number">01</span>
+          <span class="path-icon" aria-hidden="true">◉</span>
+          <h3>Electronics &amp; MCU Core</h3>
+          <p>Ohm's Law, Kirchhoff, RC filters, op-amps, GPIO stages, interrupts, timers &amp; I2C/SPI buses—each with expanded official references.</p>
+          <span class="path-footer">22 interactive modules <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="path-card path-card-code" href="codelab.html">
+          <span class="path-number">02</span>
+          <span class="path-icon" aria-hidden="true">&lt;/&gt;</span>
+          <h3>C/C++ Coding Lab</h3>
+          <p>Start with 11 guided live simulator experiments (including Agarbatti Smoke Detector), advance through 15 Moderate quiz checks, and challenge yourself with 15 High engineering questions.</p>
+          <span class="path-footer">11 Labs + 30 Challenges <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="path-card path-card-mcu" href="lab.html">
+          <span class="path-number">03</span>
+          <span class="path-icon" aria-hidden="true">⚡</span>
+          <h3>830-Point Breadboard &amp; 3D</h3>
+          <p>Snap sensors cleanly with collision guards, adjust positions column by column, wire automatically, and hear real piezo buzzers.</p>
+          <span class="path-footer">Launch Full Workbench <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <span>CircuitLab Studio · Educational Electronics &amp; Microcontroller Lab</span>
+      <span>Simulations simplify electrical &amp; timing behavior; verify real datasheets and power budgets before energizing physical prototypes.</span>
+      <a href="lab.html">Open Circuit Lab ↑</a>
+    </footer>
+  </main>
+
+  <script src="shared/platform.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

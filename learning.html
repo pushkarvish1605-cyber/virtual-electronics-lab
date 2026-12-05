@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A joined learning path for electronics fundamentals and microcontroller concepts." />
+  <title>Learning Path — CircuitLab Studio</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="resources.css" />
+  <link rel="stylesheet" href="learning.css" />
+  <link rel="stylesheet" href="flowcharts.css" />
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+  <main class="learn-page">
+    <section class="learn-hero">
+      <p class="learn-kicker">A CONNECTED LEARNING PATH · BEGINNER -> INTERMEDIATE -> ADVANCED</p>
+      <h1>Understand the circuit.<br /><span>Then program the board.</span></h1>
+      <p>Build a strong foundation in electricity and components, practice with zero-hardware tutorials and verified manufacturer flowcharts, then program and wire real sensors cleanly.</p>
+      <div class="learn-actions"><a class="learn-primary" href="fundamentals.html">Start Beginner Track <span>→</span></a><a class="learn-secondary" href="concepts.html">Jump to MCU Concepts</a><a class="learn-secondary" href="lab.html?tutorial=1">Zero-Hardware Lab Tutorial</a><button type="button" class="min-toggle-btn" data-min-all-btn data-min-scope="main">− Minimize Extra Sections</button></div>
+      <div class="learn-flow" aria-label="Learning sequence"><span>01 · Circuit Foundations</span><i></i><span>02 · MCU Concepts</span><i></i><span>03 · Coding Lab &amp; 3D Builds</span></div>
+    </section>
+    <section class="learn-columns" aria-label="Learning modules">
+      <a class="learn-card basics" href="fundamentals.html"><div class="learn-card-top"><span>01</span><span>11 lessons · +10 practice Qs</span></div><div class="learn-art art-circuit" aria-hidden="true"><span>V</span><b>R</b><span>A</span><i></i></div><h2>Electronics Fundamentals</h2><p>Learn voltage, current, resistance, RC circuits, diodes/transistors, logic gates, and op-amps with interactive simulators and 10 mastery questions.</p><ul><li>Start with Ohm’s law, KVL/KCL &amp; safe LED currents</li><li>Understand RC timing, BJT/MOSFET drivers &amp; dividers</li><li>Check answers across Beginner–Advanced practice questions</li></ul><span class="learn-card-link">Open fundamentals &amp; quiz <b>↗</b></span></a>
+      <a class="learn-card mcu" href="concepts.html"><div class="learn-card-top"><span>02</span><span>11 lessons · +10 architecture Qs</span></div><div class="learn-art art-chip" aria-hidden="true"><i></i><b>MCU</b><span>GPIO · ADC · PWM</span></div><h2>Microcontroller Concepts</h2><p>See how firmware controls physical hardware pins. Explore SAR ADCs, timers, interrupts, I²C/SPI/UART protocols, boot flowcharts, and MCU memory.</p><ul><li>Inspect open-drain pull-ups, ADC quantization &amp; PWM</li><li>Inspect verified Espressif/Arduino/RP2040 flowcharts</li><li>Test architecture reasoning with 10 interactive questions</li></ul><span class="learn-card-link">Open MCU concepts &amp; quiz <b>↗</b></span></a>
+    </section>
+
+    <section class="fc-section" data-min-section="learn-curriculum" aria-labelledby="tiered-curriculum-title">
+      <div class="fc-header min-head">
+        <div>
+          <p class="fc-kicker">STEP-BY-STEP PROGRESSION</p>
+          <h2 id="tiered-curriculum-title">Structured Curriculum: Beginner to Advanced</h2>
+          <p>Follow each stage from zero hardware to real firmware timing, verified protocols, and sensor troubleshooting.</p>
+        </div>
+      </div>
+      <div class="fc-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));">
+        <article class="fc-card">
+          <div class="fc-card-top"><h3 class="fc-card-title">Stage 1: Circuit Foundations</h3><span class="tier-pill beginner">Beginner</span></div>
+          <p style="margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.5;">Ohm’s Law, 4-band resistor color codes, GPIO digital I/O, and safe LED wiring inside Zero-Hardware Tutorial #1.</p>
+          <div class="fc-actions"><a class="fc-source-link" href="fundamentals.html#ohms">Start Fundamentals →</a><a class="fc-source-link" href="lab.html?tutorial=1">Try Virtual Breadboard ↗</a></div>
+        </article>
+        <article class="fc-card">
+          <div class="fc-card-top"><h3 class="fc-card-title">Stage 2: Sensors &amp; Mixed Signals</h3><span class="tier-pill intermediate">Intermediate</span></div>
+          <p style="margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.5;">RC filters, transistor drivers, 10/12-bit ADC scaling, DHT22, Agarbatti smoke detection, and Plant Water Jar sensing.</p>
+          <div class="fc-actions"><a class="fc-source-link" href="codelab.html">11 Coding Experiments →</a><a class="fc-source-link" href="projects.html">Agarbatti &amp; Soil Builds ↗</a></div>
+        </article>
+        <article class="fc-card">
+          <div class="fc-card-top"><h3 class="fc-card-title">Stage 3: Timing, Buses &amp; RTOS</h3><span class="tier-pill advanced">Advanced</span></div>
+          <p style="margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.5;">ISR volatile races, I2C pull-up rise time, ESP32 boot strapping, op-amp gain limits, and 30 Coding Lab engineering checks.</p>
+          <div class="fc-actions"><a class="fc-source-link" href="concepts.html">MCU Concepts + Quiz →</a><a class="fc-source-link" href="progress.html">Mastery Tracker ↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="learning-flowcharts-mount"></section>
+
+    <section class="learn-next" data-min-section="learn-next"><div><p class="learn-kicker">PUT IT TO WORK</p><h2>Ready to turn a lesson into a 3D build?</h2><p>Choose a guided blueprint to inspect BOM parts, pin-to-pin jumper wiring, working principle, and zero-hardware 3D circuit preset.</p></div><div class="min-keep" style="display:flex;gap:8px;align-items:center;"><a class="learn-primary" href="projects.html">Browse 11 project blueprints <span>→</span></a></div></section>
+    <section class="trusted-resources" data-min-section="learn-resources" aria-labelledby="learning-resources-title"><header><p class="resource-kicker">VERIFIED OFFICIAL &amp; EDUCATIONAL REFERENCES</p><h2 id="learning-resources-title">Trusted learning references</h2><p>Every link below points directly to official hardware documentation or interactive study guides.</p></header><div class="trusted-resource-grid"><a href="https://learn.sparkfun.com/tutorials/voltage-current-resistance-and-ohms-law" target="_blank" rel="noopener noreferrer"><strong>SparkFun: Voltage, Current &amp; Ohm’s Law</strong><span>Beginner · Visual electronics foundations and safety ↗</span></a><a href="https://docs.arduino.cc/learn/" target="_blank" rel="noopener noreferrer"><strong>Arduino Official Learn Guides</strong><span>Beginner · Components, circuits, and sketch execution ↗</span></a><a href="https://www.khanacademy.org/science/electrical-engineering/ee-circuit-analysis-topic" target="_blank" rel="noopener noreferrer"><strong>Khan Academy: Circuit Analysis</strong><span>Intermediate · Loop/node math &amp; resistor networks ↗</span></a><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html" target="_blank" rel="noopener noreferrer"><strong>ESP32 GPIO Official Reference</strong><span>Intermediate · Pin capabilities and drive strength ↗</span></a><a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf" target="_blank" rel="noopener noreferrer"><strong>RP2040 Silicon Datasheet (PDF)</strong><span>Advanced · Primary reference for the Pico microcontroller ↗</span></a><a href="https://www.ti.com/lit/an/slva704/slva704.pdf" target="_blank" rel="noopener noreferrer"><strong>TI I2C Bus App Note (SLVA704)</strong><span>Advanced · Pull-up resistance &amp; timing equations ↗</span></a></div></section>
+    <p class="learn-footnote">Educational material and simplified simulations. Check your exact board datasheet and component ratings before wiring real hardware.</p>
+  </main>
+  <script src="shared/platform.js"></script>
+  <script src="js/flowcharts.js"></script>
+  <script>document.addEventListener('DOMContentLoaded',()=>{CircuitPlatform.renderNav('learning');CircuitFlowcharts.mountFlowcharts('learning-flowcharts-mount');});</script>
+</body>
+</html>

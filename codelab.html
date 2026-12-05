@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embedded C/C++ Coding Lab — CircuitLab Studio</title>
+  <link rel="stylesheet" href="shared/platform.css" />
+  <link rel="stylesheet" href="quiz.css" />
+  <style>
+    /* Coding Lab Specific Styles */
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .exp-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .exp-item:hover {
+      border-color: var(--accent-teal);
+      background: var(--bg-hover);
+    }
+
+    .exp-item.active {
+      border-color: var(--accent-teal);
+      background: rgba(0, 135, 143, 0.12);
+      box-shadow: inset 3px 0 0 var(--accent-teal);
+    }
+
+    .exp-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .exp-item.active .exp-num {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .exp-item.done .exp-num {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .exp-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .exp-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .exp-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Lab Workspace Split */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lab-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Code Viewer with Line Numbers & Step Highlight */
+    .code-viewer-wrap {
+      border-radius: 10px;
+      background: #141920;
+      border: 1px solid #26303d;
+      overflow: hidden;
+    }
+
+    .code-viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #0e1318;
+      border-bottom: 1px solid #26303d;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    .code-lines {
+      padding: 10px 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: baseline;
+      padding: 0 12px 0 0;
+      transition: background 0.12s ease;
+    }
+
+    .code-line.active-step {
+      background: rgba(45, 212, 191, 0.22);
+      box-shadow: inset 3px 0 0 #2dd4bf;
+    }
+
+    .code-ln {
+      user-select: none;
+      width: 40px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: 12px;
+      color: #64748b;
+      font-size: 11.5px;
+    }
+
+    .code-line.active-step .code-ln {
+      color: #2dd4bf;
+      font-weight: 700;
+    }
+
+    .code-text {
+      white-space: pre;
+      flex: 1;
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 360px;
+      padding: 12px 14px;
+      background: #141920;
+      color: #e2e8f0;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+
+    /* Hardware Simulation Panel */
+    .hw-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hw-devices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .v-led-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 74px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .v-led-bulb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.25);
+      transition: background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .v-led-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .v-traffic-housing {
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 2px solid #334155;
+    }
+
+    .v-btn-hw {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .v-btn-hw.pressed {
+      transform: translateY(2px);
+      border-color: var(--accent-teal);
+      background: var(--bg-hover);
+    }
+
+    .v-slider-group {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .v-slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .v-slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-teal);
+    }
+
+    /* OLED 128x64 Preview */
+    .v-oled {
+      width: 220px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #07131e;
+      border: 3px solid #1e293b;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.18);
+      font-family: var(--font-mono);
+      color: #38bdf8;
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 78px;
+    }
+
+    .v-oled-line {
+      white-space: pre;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Servo SVG Gauge */
+    .v-servo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    /* Variables Watch */
+    .var-watch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .var-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .var-pill span {
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    /* Serial Monitor + Input */
+    .serial-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .serial-input-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* Line-by-Line Explanation */
+    .explain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .explain-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 13px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .explain-item.active {
+      border-color: var(--accent-teal);
+      background: rgba(0, 135, 143, 0.1);
+    }
+
+    .explain-lines-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-teal-dark);
+      margin-bottom: 4px;
+    }
+
+    html.dark .explain-lines-tag {
+      color: var(--accent-teal);
+    }
+
+    /* Debug Hints */
+    .debug-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-amber);
+      background: rgba(217, 119, 6, 0.06);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .debug-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .action-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="platform-nav-mount"></div>
+
+  <main class="page-shell">
+    <section class="page-hero">
+      <div>
+        <h1>💻 Embedded C/C++ Coding Lab</h1>
+        <p>Master embedded programming in three clear tiers: <strong>11 Guided Hardware &amp; Sensor Experiments</strong>, <strong>15 Moderate Practice Questions</strong>, and <strong>15 High / Advanced Engineering Questions</strong> — backed by official references.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <a href="#exp-list" class="btn btn-secondary btn-xs">11 Guided Experiments ↓</a>
+          <a href="#knowledge-title" class="btn btn-secondary btn-xs">15 Moderate Questions ↓</a>
+          <a href="#knowledge-title" class="btn btn-secondary btn-xs">15 High Questions ↓</a>
+          <a href="#code-resources-title" class="btn btn-secondary btn-xs">Study Resources ↓</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="badge-chip teal" id="lab-progress-chip">0 / 11 Completed</span>
+        <button type="button" class="min-toggle-btn" data-min-all-btn data-min-scope="main">− Minimize Extra Panels</button>
+      </div>
+    </section>
+
+    <div class="sim-banner" style="margin-bottom:18px;">
+      <span style="font-size:18px;line-height:1;">⚠️</span>
+      <div>
+        <strong>Simulation Mode Notice:</strong> Code executes inside an educational JavaScript simulation engine in your browser—<strong>NOT</strong> on physical silicon hardware. Timing, ADC noise, and electrical faults are modeled for learning; always verify pinouts and current limits before flashing real boards via Arduino IDE or PlatformIO.
+      </div>
+    </div>
+
+    <div class="two-col-layout">
+      <!-- Sidebar: 11 Experiments -->
+      <aside class="two-col-sidebar">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin:2px 4px 10px;">
+          11 Practical Experiments
+        </div>
+        <div class="exp-list" id="exp-list"></div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <section class="two-col-main">
+        <!-- Experiment Header Card -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="badge-chip teal" id="exp-board-badge">Arduino Uno</span>
+                <span class="badge-chip" id="exp-concept-badge">GPIO</span>
+                <span class="badge-chip green" id="exp-done-badge" style="display:none;">✓ Completed</span>
+              </div>
+              <h2 id="exp-title" style="margin:0 0 6px;font-size:20px;">Loading...</h2>
+              <p id="exp-desc" style="margin:0;color:var(--text-muted);font-size:13.5px;"></p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-3d">⚡ Open in 3D Circuit Lab</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-mark-done">✓ Mark Experiment Completed</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code + Hardware Split -->
+        <div class="lab-grid">
+          <!-- Left: Code Viewer / Editor -->
+          <div class="card">
+            <div class="lab-toolbar">
+              <div class="lab-btn-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-run">▶ Run Simulation</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-step">⏭ Step</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-stop" disabled>⏹ Stop</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-reset">↺ Reset</button>
+              </div>
+              <div class="lab-btn-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-edit">✏️ Edit Code</button>
+              </div>
+            </div>
+
+            <div class="code-viewer-wrap">
+              <div class="code-viewer-header">
+                <span id="code-filename">experiment_01.ino</span>
+                <span id="sim-status-label">Idle · Ready to Run or Step</span>
+              </div>
+              <div class="code-lines" id="code-lines"></div>
+              <textarea class="code-editor" id="code-editor" spellcheck="false" style="display:none;"></textarea>
+            </div>
+
+            <div class="action-footer" style="margin-top:12px;">
+              <div class="lab-btn-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-ino">⬇ Export Arduino IDE (.ino)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-pio">⬇ Export PlatformIO (main.cpp + ini)</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-restore-code" style="display:none;">Restore Default Code</button>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Simulated Hardware & Serial Monitor -->
+          <div class="card hw-stage">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0;font-size:15px;">🔌 Simulated Hardware</h3>
+              <span class="badge-chip" id="hw-cycle-badge">Loop: 0</span>
+            </div>
+
+            <div class="hw-devices" id="hw-devices"></div>
+
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Pin &amp; Variable Watch</div>
+              <div class="var-watch" id="var-watch"></div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:700;color:var(--text-muted);">📟 Serial Monitor (9600 / 115200 baud)</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-serial">Clear</button>
+              </div>
+              <div class="serial-box" id="serial-output"></div>
+              <div class="serial-input-row" id="serial-input-row">
+                <input type="text" id="serial-input" placeholder="Send UART command (e.g. 1, 0, S)..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-send-serial">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Line-by-Line Explanation & Debugging Hints -->
+        <div class="lab-grid">
+          <div class="card" data-min-section="code-explain">
+            <h3 style="margin:0 0 10px;font-size:15px;">📖 Line-by-Line Code Explanation</h3>
+            <div class="explain-list" id="explain-list"></div>
+          </div>
+
+          <div class="card" data-min-section="code-debug">
+            <h3 style="margin:0 0 10px;font-size:15px;">🐞 Debugging Hints &amp; Common Errors</h3>
+            <div id="debug-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="knowledge-checks" data-min-section="code-quiz" aria-labelledby="knowledge-title">
+      <div class="knowledge-heading">
+        <div><p class="knowledge-kicker">THREE-TIER LEARNING PATH · BASICS -&gt; MODERATE -&gt; HIGH</p><h2 id="knowledge-title">Moderate &amp; High Questions (30 Total)</h2><p>Completed the 11 basic experiments (including Agarbatti Smoke Detector)? Test yourself with 15 Moderate circuit &amp; firmware questions, then tackle 15 High-difficulty embedded engineering questions.</p></div>
+        <span id="quiz-progress" class="quiz-progress">Moderate · 15 questions</span>
+      </div>
+      <div class="quiz-tabs" role="tablist" aria-label="Question difficulty">
+        <button type="button" class="quiz-tab active" id="quiz-tab-moderate" role="tab" aria-selected="true" aria-controls="quiz-stage" data-level="moderate">Moderate <span>15</span></button>
+        <button type="button" class="quiz-tab" id="quiz-tab-advanced" role="tab" aria-selected="false" aria-controls="quiz-stage" data-level="advanced">High / Advanced <span>15</span></button>
+      </div>
+      <div id="quiz-stage" class="quiz-stage" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <section class="course-resources" data-min-section="code-resources" aria-labelledby="code-resources-title">
+      <div><p class="knowledge-kicker">TIERED EMBEDDED RESOURCES · BEGINNER -> INTERMEDIATE -> ADVANCED</p><h2 id="code-resources-title">Datasheets, SDK References &amp; Firmware Guides</h2><p>Verified manufacturer documentation organized from starter C/C++ syntax to peripheral registers and real-time systems.</p></div>
+      <div class="course-resource-grid">
+        <a href="https://docs.arduino.cc/language-reference/" target="_blank" rel="noopener noreferrer"><strong>[Beginner] Arduino C/C++ Reference</strong><span>GPIO, analogRead, millis, map, interrupts &amp; Serial APIs ↗</span></a>
+        <a href="https://docs.arduino.cc/built-in-examples/" target="_blank" rel="noopener noreferrer"><strong>[Beginner] Arduino Built-In Examples</strong><span>Official step-by-step patterns for blink, debounce &amp; PWM ↗</span></a>
+        <a href="https://docs.arduino.cc/learn/microcontrollers/analog-output/" target="_blank" rel="noopener noreferrer"><strong>[Beginner] PWM &amp; Duty Cycle Guide</strong><span>How square waves dim LEDs and position hobby servos ↗</span></a>
+        <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/" target="_blank" rel="noopener noreferrer"><strong>[Intermediate] Arduino-ESP32 Official Core Docs</strong><span>LEDC PWM channels, hardware timers &amp; ADC attenuation ↗</span></a>
+        <a href="https://learn.sparkfun.com/tutorials/i2c" target="_blank" rel="noopener noreferrer"><strong>[Intermediate] I2C Protocol &amp; Pull-up Guide</strong><span>SDA/SCL open-drain lines, 7-bit addresses &amp; bus speed ↗</span></a>
+        <a href="https://learn.sparkfun.com/tutorials/logic-levels" target="_blank" rel="noopener noreferrer"><strong>[Intermediate] Logic Levels &amp; 5V ↔ 3.3V Safety</strong><span>Voltage dividers &amp; bidirectional shifters before wiring sensors ↗</span></a>
+        <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html" target="_blank" rel="noopener noreferrer"><strong>[Advanced] ESP32 GPIO &amp; Electrical Limits</strong><span>Pin drive strength, strapping pins &amp; input-only GPIOs ↗</span></a>
+        <a href="https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-c-sdk.pdf" target="_blank" rel="noopener noreferrer"><strong>[Advanced] Raspberry Pi Pico C/C++ SDK (PDF)</strong><span>RP2040 PIO, PWM slices, I2C, SPI &amp; DMA programming ↗</span></a>
+        <a href="https://www.freertos.org/Documentation/00-Overview" target="_blank" rel="noopener noreferrer"><strong>[Advanced] FreeRTOS Real-Time Kernel Docs</strong><span>Tasks, queues &amp; deterministic timing on dual-core MCUs ↗</span></a>
+        <a href="https://www.ganssle.com/debouncing.htm" target="_blank" rel="noopener noreferrer"><strong>[Advanced] A Guide to Debouncing (Jack Ganssle)</strong><span>Classic mechanical switch bounce measurements &amp; filters ↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <script src="shared/platform.js"></script>
+  <script src="js/codelab.js"></script>
+  <script src="js/knowledge-checks.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-labelledby="title desc">
+  <title id="title">Arduino Uno R3 PCB layout illustration</title>
+  <desc id="desc">Top view illustration of a green Uno-style microcontroller board with labelled ATmega328P, USB, power jack, and headers.</desc>
+  <defs>
+    <linearGradient id="pcb" x2="0" y2="1"><stop stop-color="#16805b"/><stop offset="1" stop-color="#075c49"/></linearGradient>
+    <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f4f6f7"/><stop offset=".5" stop-color="#98a4aa"/><stop offset="1" stop-color="#56636a"/></linearGradient>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#8ad1a8" stroke-opacity=".13" stroke-width=".7"/></pattern>
+  </defs>
+  <rect width="480" height="300" rx="22" fill="#f0f5f3"/>
+  <g transform="translate(42 36)">
+    <path d="M44 0h306l44 38v166l-40 38H5V52z" fill="url(#pcb)" stroke="#d2bd7a" stroke-width="4"/>
+    <path d="M44 0h306l44 38v166l-40 38H5V52z" fill="url(#grid)"/>
+    <g fill="#e1c77a" stroke="#8a7137" stroke-width="2"><circle cx="24" cy="37" r="10"/><circle cx="369" cy="34" r="10"/><circle cx="365" cy="215" r="10"/><circle cx="24" cy="214" r="10"/></g>
+    <g fill="#171d20" stroke="#ddb96b" stroke-width="2">
+      <rect x="48" y="-9" width="220" height="13" rx="3"/><rect x="42" y="232" width="260" height="13" rx="3"/>
+    </g>
+    <g fill="#d7b766"><circle cx="60" cy="-3" r="3"/><circle cx="82" cy="-3" r="3"/><circle cx="104" cy="-3" r="3"/><circle cx="126" cy="-3" r="3"/><circle cx="148" cy="-3" r="3"/><circle cx="170" cy="-3" r="3"/><circle cx="192" cy="-3" r="3"/><circle cx="214" cy="-3" r="3"/><circle cx="236" cy="-3" r="3"/><circle cx="258" cy="-3" r="3"/></g>
+    <rect x="-20" y="73" width="58" height="60" rx="8" fill="url(#metal)" stroke="#465158" stroke-width="3"/><path d="M-9 86h35v33H-9z" fill="#303b41"/>
+    <rect x="-16" y="157" width="47" height="44" rx="6" fill="#20262a" stroke="#aab2b4" stroke-width="2"/><circle cx="7" cy="179" r="10" fill="#080b0d" stroke="#68767a" stroke-width="3"/>
+    <rect x="81" y="73" width="118" height="72" rx="7" fill="#101518" stroke="#8c9699" stroke-width="3"/><path d="M92 81v-8m16 8v-8m16 8v-8m16 8v-8m16 8v-8m16 8v-8M92 145v8m16-8v8m16-8v8m16-8v8m16-8v8m16-8v8" stroke="#d0b663" stroke-width="4"/>
+    <rect x="99" y="89" width="82" height="37" rx="4" fill="#1c272b" stroke="#455258"/><text x="140" y="105" text-anchor="middle" fill="#dce6e5" font-family="monospace" font-size="9" font-weight="700">ATMEGA328P</text><text x="140" y="119" text-anchor="middle" fill="#8fb6a8" font-family="monospace" font-size="7">16 MHz · AVR</text>
+    <rect x="224" y="77" width="57" height="40" rx="4" fill="#12191c" stroke="#829092" stroke-width="2"/><text x="252" y="100" text-anchor="middle" fill="#ced9d9" font-family="monospace" font-size="7">USB-SERIAL</text>
+    <rect x="309" y="86" width="67" height="49" rx="5" fill="#172126" stroke="#9aa5a8" stroke-width="3"/><text x="342" y="107" text-anchor="middle" fill="#cfdbdb" font-family="monospace" font-size="8" font-weight="700">ICSP</text><text x="342" y="120" text-anchor="middle" fill="#8ca6a6" font-family="monospace" font-size="7">SPI · ISP</text>
+    <g fill="#d7a849" stroke="#835d24" stroke-width="1"><rect x="210" y="158" width="27" height="18" rx="2"/><rect x="248" y="162" width="20" height="14" rx="2"/><rect x="279" y="153" width="25" height="17" rx="2"/></g>
+    <g fill="#e8ecdf" font-family="monospace" font-size="8" font-weight="700"><text x="47" y="35">DIGITAL · PWM</text><text x="53" y="221">ANALOG IN</text><text x="290" y="201">POWER</text><text x="105" y="63">D13 LED</text><text x="226" y="143">16 MHz</text></g>
+    <path d="M200 109h17v45h54v8m-72-10H190V158h-40v-13m4 0v38h-34v49m157-80v-15h51m-183 15H61v30H35" fill="none" stroke="#c7b765" stroke-width="2" stroke-opacity=".8"/>
+    <g fill="#1e293b"><rect x="211" y="46" width="20" height="10" rx="2"/><rect x="243" y="47" width="20" height="10" rx="2"/><rect x="270" y="60" width="12" height="9" rx="2"/><rect x="52" y="59" width="14" height="9" rx="2"/><rect x="45" y="141" width="12" height="8" rx="2"/></g>
+    <g fill="#74e09f"><circle cx="61" cy="194" r="4"/><circle cx="73" cy="194" r="4"/></g>
+  </g>
+</svg>
