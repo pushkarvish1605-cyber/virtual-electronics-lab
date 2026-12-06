@@ -1162,21 +1162,48 @@
     }
 
     /**
-     * Render all jumper wires with smooth orthogonal Manhattan routing avoiding components.
+     * Render all jumper wires with smooth orthogonal Manhattan routing avoiding MCU chips and components.
      */
     renderWires() {
       this.wireLayer.innerHTML = "";
       this.wireHitEls = [];
       const bb = window.circuitBreadboard;
 
-      // Component bounding boxes as routing obstacles
+      // Accurate world bounding boxes for components + MCU PCB core so wires route around chips
       const obstacles = (this.project.components || []).map((c) => {
         const def = window.CIRCUIT_COMPONENTS[c.type];
+        if (!def) return null;
+        if (c.placement?.mode === "breadboard" && c.placement.gx !== undefined) {
+          const box = bb.getFootprintBox(def, c.placement.gx, c.placement.gy, c.placement.rot || 0, c.props?.span);
+          const tl = bb.gridToWorld(box.x1, box.y1);
+          const br = bb.gridToWorld(box.x2, box.y2);
+          return { x: tl.x - 4, y: tl.y - 4, w: Math.max(24, br.x - tl.x + 8), h: Math.max(20, br.y - tl.y + 8) };
+        }
         const p0 = this._pinPosCache.get(`${c.id}:${def?.pins[0]?.id}`);
         if (!p0) return null;
         const wPx = Math.max(48, (def?.footprint?.size?.[0] || 3) * bb.PITCH);
         return { x: p0.x - 16, y: p0.y - 52, w: wPx, h: 56 };
       }).filter(Boolean);
+
+      // Add MCU core PCB box (inset from pin header rows so wires attach to pins cleanly without crossing the chip)
+      if (this.board) {
+        const leftPins = this.board.pins.filter((p) => p.side === "left");
+        const firstLeft = this._pinPosCache.get(`board:${leftPins[0]?.id}`);
+        const lastLeft = this._pinPosCache.get(`board:${leftPins[leftPins.length - 1]?.id}`);
+        if (this.board.pluggable && firstLeft && lastLeft) {
+          const spanPx = (this.board.breadboardSpanRows || 9) * bb.PITCH;
+          obstacles.push({
+            x: Math.min(firstLeft.x, lastLeft.x) - 18,
+            y: Math.min(firstLeft.y, lastLeft.y) + 10,
+            w: Math.abs(lastLeft.x - firstLeft.x) + 36,
+            h: Math.max(40, spanPx - 20)
+          });
+        } else if (!this.board.pluggable) {
+          const bx = this.project.boardPos?.x ?? 90;
+          const by = this.project.boardPos?.y ?? 230;
+          obstacles.push({ x: bx + 16, y: by + 28, w: 310, h: 152 });
+        }
+      }
 
       this.project.wires.forEach((wire, laneIdx) => {
         const p1 = this._getEndpointWorldPos(wire.from);
@@ -1186,33 +1213,47 @@
         const pts = bb.computeOrthogonalPath(p1, p2, laneIdx, obstacles);
         const pathD = this._roundedPolylineD(pts, 7);
         const isSel = this.selectedWireId === wire.id;
+        const wireCol = wire.color || "#eab308";
 
         const wg = svgEl("g", { class: `wb-wire-group ${isSel ? "selected" : ""}`, "data-wire-id": wire.id }, this.wireLayer);
-        // Subtle insulation shadow
-        svgEl("path", { d: pathD, fill: "none", stroke: "rgba(0,0,0,0.22)", "stroke-width": isSel ? 6.5 : 4.5, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "translate(0, 2)" }, wg);
-        // Wire jacket
+        // Subtle insulation shadow & contrast halo for dense wire clarity
+        svgEl("path", { d: pathD, fill: "none", stroke: "rgba(0,0,0,0.22)", "stroke-width": isSel ? 6.8 : 4.8, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "translate(0, 2)" }, wg);
+        svgEl("path", { d: pathD, fill: "none", stroke: "rgba(255,255,255,0.45)", "stroke-width": isSel ? 5.6 : 4.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, wg);
+        // Wire jacket + glossy PVC highlight
         svgEl("path", {
           d: pathD, fill: "none",
-          stroke: wire.color || "#eab308",
-          "stroke-width": isSel ? 4.4 : 3.2,
+          stroke: wireCol,
+          "stroke-width": isSel ? 4.2 : 3.1,
+          "stroke-linecap": "round", "stroke-linejoin": "round"
+        }, wg);
+        svgEl("path", {
+          d: pathD, fill: "none",
+          stroke: "rgba(255,255,255,0.28)",
+          "stroke-width": 0.9,
           "stroke-linecap": "round", "stroke-linejoin": "round"
         }, wg);
         // Selection outline
         if (isSel) {
-          svgEl("path", { d: pathD, fill: "none", stroke: "#38bdf8", "stroke-width": 1.2, "stroke-dasharray": "5 3" }, wg);
+          svgEl("path", { d: pathD, fill: "none", stroke: "#38bdf8", "stroke-width": 1.3, "stroke-dasharray": "5 3" }, wg);
         }
         // Wide invisible hit path
         svgEl("path", { d: pathD, fill: "none", stroke: "transparent", "stroke-width": 13, class: "wb-wire-hit", "data-wire-id": wire.id }, wg);
 
-        // Endpoint plastic sleeves / draggable handle when selected
+        // DuPont molded black collar + metallic pin ferrule at each endpoint
         [
           { pt: p1, endKey: "from", ep: wire.from },
           { pt: p2, endKey: "to", ep: wire.to }
         ].forEach((end) => {
+          svgEl("rect", {
+            x: end.pt.x - 4.2, y: end.pt.y - 4.2, width: 8.4, height: 8.4, rx: 1.8,
+            fill: isSel ? "#0284c7" : "#18181b",
+            stroke: "#f8fafc", "stroke-width": 0.9,
+            "pointer-events": "none"
+          }, wg);
           svgEl("circle", {
-            cx: end.pt.x, cy: end.pt.y, r: isSel ? 5.2 : 3.6,
-            fill: isSel ? "#38bdf8" : "#1c1917",
-            stroke: "#ffffff", "stroke-width": 1.1,
+            cx: end.pt.x, cy: end.pt.y, r: isSel ? 4.6 : 2.3,
+            fill: isSel ? "#38bdf8" : "#eab308",
+            stroke: "#ffffff", "stroke-width": 0.8,
             class: "wb-wire-end-handle",
             "data-wire-id": wire.id,
             "data-wire-end": end.endKey
@@ -1322,8 +1363,8 @@
         const dt = Math.min(0.05, (now - lastT) * 0.001);
         lastT = now;
 
-        // Only animate state-driven active nodes (DC Motor spinning when speed > 0, Ultrasonic echo waves)
-        if (this.animNodes.length > 0 && !this.container.classList.contains("hidden")) {
+        const visible = !document.hidden && !this.container.classList.contains("hidden") && this.container.offsetParent !== null;
+        if (visible && this.animNodes.length > 0) {
           const simRunning = Boolean(window.circuitSim?.isRunning);
           for (const n of this.animNodes) {
             if (n.kind === "dcmotor") {
@@ -1333,11 +1374,13 @@
                 n.rotor.setAttribute("transform", `translate(${n.cx},${n.cy}) rotate(${n.angle.toFixed(1)})`);
               }
             } else if (n.kind === "ultrasonic" && n.waveG) {
+              if (!simRunning && n._idleSet) continue;
               const dist = Math.max(2, Math.min(400, Number(n.comp.props.distance ?? 42)));
               const pulse = simRunning ? (0.35 + 0.55 * Math.abs(Math.sin(now * 0.004))) : 0.28;
               const scale = Math.max(0.55, Math.min(1.3, 1.3 - dist / 450));
               n.waveG.setAttribute("opacity", pulse.toFixed(2));
               n.waveG.setAttribute("transform", `scale(1, ${scale.toFixed(2)})`);
+              n._idleSet = !simRunning;
             }
           }
         }

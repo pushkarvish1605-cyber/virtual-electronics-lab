@@ -176,6 +176,9 @@
         }
       }
     });
+    if (typeof bbEngine.repackOverlappingComponents === "function") {
+      bbEngine.repackOverlappingComponents(proj, board);
+    }
   }
 
   function createSandboxProject(boardId, idxSuffix = "") {

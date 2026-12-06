@@ -495,7 +495,7 @@
       ctx.fillStyle = c.bg;
       ctx.fillRect(0, 0, w, h);
 
-      const pad = { l: 48, r: 18, t: 20, b: 32 };
+      const pad = { l: 68, r: 18, t: 20, b: 32 };
       const pw = w - pad.l - pad.r;
       const ph = h - pad.t - pad.b;
       const maxV = Math.max(24, s.V * 1.15);
@@ -533,11 +533,13 @@
       // Labels
       ctx.fillStyle = c.muted;
       ctx.font = "11px sans-serif";
-      ctx.fillText("I-V Characteristic (Slope = 1/R)", pad.l + 4, pad.t + 12);
+      ctx.fillText("I-V Characteristic (Slope = 1/R)", pad.l + 10, pad.t + 13);
       ctx.fillText("Voltage (V)", pad.l + pw / 2 - 26, h - 8);
       ctx.fillText("0", pad.l - 12, pad.t + ph + 4);
       ctx.fillText(maxV.toFixed(0) + "V", pad.l + pw - 20, pad.t + ph + 14);
-      ctx.fillText(fmtCurrent(maxI), 4, pad.t + 10);
+      ctx.textAlign = "right";
+      ctx.fillText(fmtCurrent(maxI), pad.l - 6, pad.t + 10);
+      ctx.textAlign = "left";
     }
 
     if (vEl) vEl.addEventListener("input", update);

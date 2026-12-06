@@ -205,24 +205,64 @@
         let lx = pin.dx ?? idx;
         const ly = pin.dy ?? 0;
         if (spanOverride && def.type === "resistor" && idx === 1) lx = spanOverride;
-        const off = this.rotateOffset(lx, ly, rot);
-        minDx = Math.min(minDx, off.dx);
-        maxDx = Math.max(maxDx, off.dx);
-        minDy = Math.min(minDy, off.dy);
-        maxDy = Math.max(maxDy, off.dy);
+        minDx = Math.min(minDx, lx);
+        maxDx = Math.max(maxDx, lx);
+        minDy = Math.min(minDy, ly);
+        maxDy = Math.max(maxDy, ly);
       });
-      // Include physical sensor module width/height padding in grid units so sensor housings never collide!
-      const isCompact = ["resistor", "capacitor", "transistor", "led", "button", "switch", "ldr"].includes(def.type);
-      const bodyW = Math.max(maxDx - minDx + 1, Math.ceil((def.footprint?.size?.[0] || 2) * 0.85));
-      const padLeft = isCompact ? 0 : Math.floor((bodyW - (maxDx - minDx + 1)) / 2);
-      const padRight = isCompact ? 0 : Math.ceil((bodyW - (maxDx - minDx + 1)) / 2);
-      const padUp = isCompact ? 0 : 1;
-      const padDown = isCompact ? 0 : 1;
+
+      const pinSpanW = maxDx - minDx + 1;
+      const fpW = Math.ceil(def.footprint?.size?.[0] || pinSpanW);
+      const fpH = Math.ceil(def.footprint?.size?.[1] || 1);
+      const hasSideProp = ["mq2", "mq135", "soil", "flame_sensor", "thermistor"].includes(def.type);
+      const isInline = ["resistor", "capacitor", "transistor", "led", "rgb_led", "switch", "ldr", "ir_receiver"].includes(def.type);
+
+      let padLeft = 0;
+      let padRight = 0;
+      let padUp = 0;
+      let padDown = 0;
+
+      if (def.footprint?.straddlesCenter) {
+        padLeft = 1;
+        padRight = 1;
+        padUp = 1;
+        padDown = 1;
+      } else if (isInline) {
+        padLeft = 0;
+        padRight = 0;
+        padUp = def.type === "resistor" || def.type === "switch" ? 0 : 1;
+        padDown = 0;
+      } else {
+        const bodyW = Math.max(pinSpanW, fpW) + (hasSideProp ? 2 : 1);
+        const extraW = Math.max(0, bodyW - pinSpanW);
+        padLeft = Math.floor(extraW / 2);
+        padRight = Math.ceil(extraW / 2) + (hasSideProp ? 1 : 0);
+        // Modules stand/extend above their pin header row in both 2D & 3D
+        padUp = Math.max(2, Math.min(5, fpH));
+        padDown = 0;
+      }
+
+      const localCorners = [
+        { x: minDx - padLeft, y: minDy - padUp },
+        { x: maxDx + padRight, y: minDy - padUp },
+        { x: minDx - padLeft, y: maxDy + padDown },
+        { x: maxDx + padRight, y: maxDy + padDown }
+      ];
+      let rx1 = Infinity, rx2 = -Infinity, ry1 = Infinity, ry2 = -Infinity;
+      for (const c of localCorners) {
+        const off = this.rotateOffset(c.x, c.y, rot || 0);
+        rx1 = Math.min(rx1, off.dx);
+        rx2 = Math.max(rx2, off.dx);
+        ry1 = Math.min(ry1, off.dy);
+        ry2 = Math.max(ry2, off.dy);
+      }
+      const agx = Math.round(gx);
+      const agy = Math.round(gy);
       return {
-        x1: Math.round(gx) + minDx - padLeft,
-        x2: Math.round(gx) + maxDx + padRight,
-        y1: Math.round(gy) + minDy - padUp,
-        y2: Math.round(gy) + maxDy + padDown
+        x1: agx + rx1,
+        x2: agx + rx2,
+        y1: agy + ry1,
+        y2: agy + ry2
       };
     }
 
@@ -234,8 +274,8 @@
         const span = board.breadboardSpanRows || 9;
         boxes.push({
           id: "board",
-          x1: (bp.gx ?? 2) - 1,
-          x2: (bp.gx ?? 2) + Math.max(10, leftCount),
+          x1: (bp.gx ?? 2) - 2,
+          x2: (bp.gx ?? 2) + Math.max(10, leftCount - 1) + 2,
           y1: Math.max(0, (bp.gy ?? 5) - 1),
           y2: Math.min(19, (bp.gy ?? 5) + span + 1)
         });
@@ -442,21 +482,69 @@
 
     /**
      * Find a clean open spot on the 830-point breadboard for auto-insertion (click-to-add or migration).
+     * Alternates safely between top bank (rows c/d) and bottom bank (rows i/j) so tall modules never cross the center gap.
      */
-    findAutoSlot(def, project, board, preferredCol = 12) {
-      const rowTry = def.footprint?.straddlesCenter ? [8] : [6, 13, 5, 14, 7, 12];
-      // Sweep well-spaced columns first (step 3) so sensors breathe cleanly without crowding, then fine scan
-      for (const step of [3, 1]) {
-        for (let colOffset = 0; colOffset < 56; colOffset += step) {
-          const gx = ((preferredCol + colOffset - 1) % 55) + 2;
-          for (const gy of rowTry) {
-            const res = this.evaluateComponentPlacement(def, gx, gy, 0, project, board);
-            if (res.valid) return res;
+    findAutoSlot(def, project, board, preferredCol = 12, excludeCompId = null) {
+      const fpH = Math.ceil(def.footprint?.size?.[1] || 1);
+      const isTall = fpH >= 3 && !def.footprint?.straddlesCenter;
+      const rowTry = def.footprint?.straddlesCenter
+        ? [8]
+        : isTall
+          ? [7, 15, 6, 14, 8, 13]
+          : [6, 14, 7, 15, 5, 13, 4, 12];
+      const rotTry = def.footprint?.rotatable === false ? [0] : [0, 180, 90, 270];
+
+      // First pass: clean spacing (step 2 -> 1) at default orientation (0 deg)
+      for (const rot of rotTry) {
+        const rows = rot === 180 ? [11, 4, 12, 5] : rowTry;
+        for (const step of [2, 1]) {
+          for (let colOffset = 0; colOffset < 59; colOffset += step) {
+            const gx = ((preferredCol + colOffset - 1) % 59) + 1;
+            for (const gy of rows) {
+              const res = this.evaluateComponentPlacement(def, gx, gy, rot, project, board, excludeCompId);
+              if (res.valid) return res;
+            }
           }
         }
       }
-      // Emergency pin-only check if breadboard is very dense
       return null;
+    }
+
+    /**
+     * Detect and cleanly re-align any overlapping breadboard components without touching already-valid placements.
+     */
+    repackOverlappingComponents(project, board) {
+      if (!project || !Array.isArray(project.components)) return false;
+      const defs = window.CIRCUIT_COMPONENTS || {};
+      const prefStart = board?.pluggable && project.boardPlacement?.mode === "breadboard" ? 19 : 3;
+      let changed = false;
+
+      for (const comp of project.components) {
+        const def = defs[comp.type];
+        if (!def) continue;
+        if (comp.placement?.mode !== "breadboard") continue;
+        const evalCur = this.evaluateComponentPlacement(
+          def,
+          comp.placement.gx,
+          comp.placement.gy,
+          comp.placement.rot || 0,
+          project,
+          board,
+          comp.id,
+          comp.props?.span
+        );
+        if (!evalCur.valid) {
+          const slot = this.findAutoSlot(def, project, board, prefStart, comp.id);
+          if (slot) {
+            comp.placement = { mode: "breadboard", gx: slot.gx, gy: slot.gy, rot: slot.rot, holes: slot.holes };
+            const w = this.gridToWorld(slot.gx, slot.gy);
+            comp.x = w.x;
+            comp.y = w.y;
+            changed = true;
+          }
+        }
+      }
+      return changed;
     }
 
     /**
@@ -652,39 +740,15 @@
     }
 
     /**
-     * Compute clean orthogonal Manhattan SVG polyline points avoiding component bodies where possible.
+     * Compute clean orthogonal Manhattan SVG polyline points avoiding MCU chips and component bodies.
      */
     computeOrthogonalPath(p1, p2, laneIdx = 0, obstacles = []) {
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-      if (Math.abs(dx) < 2 || Math.abs(dy) < 2) {
-        return [{ x: p1.x, y: p1.y }, { x: p2.x, y: p2.y }];
-      }
-
-      const laneOffset = ((laneIdx % 7) - 3) * 8;
-      // Candidate L/Z routes: Z-horizontal-first, Z-vertical-first, or outside-route if blocked
-      const midX = (p1.x + p2.x) / 2 + laneOffset;
-      const midY = (p1.y + p2.y) / 2 + laneOffset;
-
-      const zH = [
-        { x: p1.x, y: p1.y },
-        { x: midX, y: p1.y },
-        { x: midX, y: p2.y },
-        { x: p2.x, y: p2.y }
-      ];
-      const zV = [
-        { x: p1.x, y: p1.y },
-        { x: p1.x, y: midY },
-        { x: p2.x, y: midY },
-        { x: p2.x, y: p2.y }
-      ];
-
       const segHitsBox = (a, b, box) => {
         const minX = Math.min(a.x, b.x);
         const maxX = Math.max(a.x, b.x);
         const minY = Math.min(a.y, b.y);
         const maxY = Math.max(a.y, b.y);
-        return maxX > box.x + 4 && minX < box.x + box.w - 4 && maxY > box.y + 4 && minY < box.y + box.h - 4;
+        return maxX > box.x + 3 && minX < box.x + box.w - 3 && maxY > box.y + 3 && minY < box.y + box.h - 3;
       };
 
       const scorePath = (pts) => {
@@ -697,39 +761,59 @@
         return hits;
       };
 
-      const hHits = scorePath(zH);
-      const vHits = scorePath(zV);
-      const pathLength = (pts) => pts.slice(1).reduce((sum, p, i) => sum + Math.abs(p.x - pts[i].x) + Math.abs(p.y - pts[i].y), 0);
-      const directRoutes = [
-        { pts: zH, score: hHits * 100000 + pathLength(zH) },
-        { pts: zV, score: vHits * 100000 + pathLength(zV) }
-      ].sort((a, b) => a.score - b.score);
-      if (directRoutes[0].score < 100000) return directRoutes[0].pts;
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const straight = [{ x: p1.x, y: p1.y }, { x: p2.x, y: p2.y }];
+      if ((Math.abs(dx) < 2 || Math.abs(dy) < 2) && scorePath(straight) === 0) {
+        return straight;
+      }
 
-      // Try routing above/below top or bottom rails cleanly
-      const outerYTop = this.originY - 36 - (laneIdx % 5) * 9;
-      const outerYBot = this.originY + 19 * PITCH + 36 + (laneIdx % 5) * 9;
-      const zTop = [
-        { x: p1.x, y: p1.y },
-        { x: p1.x, y: outerYTop },
-        { x: p2.x, y: outerYTop },
-        { x: p2.x, y: p2.y }
-      ];
-      const zBot = [
-        { x: p1.x, y: p1.y },
-        { x: p1.x, y: outerYBot },
-        { x: p2.x, y: outerYBot },
-        { x: p2.x, y: p2.y }
-      ];
+      const laneOffset = ((laneIdx % 7) - 3) * 6;
+      const midX = (p1.x + p2.x) / 2 + laneOffset;
+      const midY = (p1.y + p2.y) / 2 + laneOffset;
+      const outerYTop = this.originY - 34 - (laneIdx % 6) * 7;
+      const outerYBot = this.originY + 19 * PITCH + 34 + (laneIdx % 6) * 7;
+      const gapY = this.originY + 9.5 * PITCH + ((laneIdx % 3) - 1) * 4;
+      const outerXLeft = this.originX - 38 - (laneIdx % 4) * 7;
+      const outerXRight = this.originX + (COLS - 1) * PITCH + 38 + (laneIdx % 4) * 7;
 
       const candidates = [
-        { pts: zH, s: hHits * 100000 + pathLength(zH) },
-        { pts: zV, s: vHits * 100000 + pathLength(zV) },
-        { pts: zTop, s: scorePath(zTop) * 100000 + pathLength(zTop) },
-        { pts: zBot, s: scorePath(zBot) * 100000 + pathLength(zBot) }
-      ].sort((a, b) => a.s - b.s);
+        [{ x: p1.x, y: p1.y }, { x: midX, y: p1.y }, { x: midX, y: p2.y }, { x: p2.x, y: p2.y }],
+        [{ x: p1.x, y: p1.y }, { x: p1.x, y: midY }, { x: p2.x, y: midY }, { x: p2.x, y: p2.y }],
+        [{ x: p1.x, y: p1.y }, { x: p1.x, y: outerYTop }, { x: p2.x, y: outerYTop }, { x: p2.x, y: p2.y }],
+        [{ x: p1.x, y: p1.y }, { x: p1.x, y: outerYBot }, { x: p2.x, y: outerYBot }, { x: p2.x, y: p2.y }],
+        [{ x: p1.x, y: p1.y }, { x: p1.x, y: gapY }, { x: p2.x, y: gapY }, { x: p2.x, y: p2.y }],
+        [{ x: p1.x, y: p1.y }, { x: outerXLeft, y: p1.y }, { x: outerXLeft, y: p2.y }, { x: p2.x, y: p2.y }],
+        [{ x: p1.x, y: p1.y }, { x: outerXRight, y: p1.y }, { x: outerXRight, y: p2.y }, { x: p2.x, y: p2.y }]
+      ];
 
-      return candidates[0].pts;
+      // Add explicit perimeter detours around any obstacle intersecting direct span
+      const spanMinX = Math.min(p1.x, p2.x);
+      const spanMaxX = Math.max(p1.x, p2.x);
+      const spanMinY = Math.min(p1.y, p2.y);
+      const spanMaxY = Math.max(p1.y, p2.y);
+      for (const box of obstacles) {
+        if (spanMaxX > box.x && spanMinX < box.x + box.w && spanMaxY > box.y && spanMinY < box.y + box.h) {
+          const topClear = box.y - 12 - (laneIdx % 4) * 6;
+          const botClear = box.y + box.h + 12 + (laneIdx % 4) * 6;
+          const leftClear = box.x - 12 - (laneIdx % 4) * 6;
+          const rightClear = box.x + box.w + 12 + (laneIdx % 4) * 6;
+          candidates.push(
+            [{ x: p1.x, y: p1.y }, { x: p1.x, y: topClear }, { x: p2.x, y: topClear }, { x: p2.x, y: p2.y }],
+            [{ x: p1.x, y: p1.y }, { x: p1.x, y: botClear }, { x: p2.x, y: botClear }, { x: p2.x, y: p2.y }],
+            [{ x: p1.x, y: p1.y }, { x: leftClear, y: p1.y }, { x: leftClear, y: p2.y }, { x: p2.x, y: p2.y }],
+            [{ x: p1.x, y: p1.y }, { x: rightClear, y: p1.y }, { x: rightClear, y: p2.y }, { x: p2.x, y: p2.y }]
+          );
+        }
+      }
+
+      const pathLength = (pts) => pts.slice(1).reduce((sum, p, i) => sum + Math.abs(p.x - pts[i].x) + Math.abs(p.y - pts[i].y), 0);
+      const scored = candidates.map((pts) => ({
+        pts,
+        s: scorePath(pts) * 100000 + pathLength(pts)
+      }));
+      scored.sort((a, b) => a.s - b.s);
+      return scored[0].pts;
     }
   }
 

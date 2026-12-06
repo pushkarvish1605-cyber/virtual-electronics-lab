@@ -419,6 +419,9 @@ html.dark .home-button-secondary { background: #1e2d37; border-color: #3a4f5c; c
 @media (max-width: 920px) {
   .home-hero, .home-story, .home-board-band { grid-template-columns: 1fr; }
   .home-proj-grid, .safety-feature-grid, .path-grid, .home-story-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hw-live-pill { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(15, 23, 42, 0.9); }
+  .hardware-photo-frame img { animation: none; filter: none; }
+  .caption-pulse { animation: none; }
 }
 @media (max-width: 600px) {
   .home-shell { width: calc(100% - 22px); padding-top: 14px; }

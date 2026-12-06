@@ -406,12 +406,13 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   padding: 4px 12px;
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border);
   font-size: 11px;
   color: var(--text-muted);
-  gap: 8px;
+  gap: 6px 10px;
   flex-shrink: 0;
 }
 .wb-shortcut-hint {
@@ -512,6 +513,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  flex: 1;
   overflow-x: auto;
 }
 .bottom-tab {
@@ -546,6 +549,10 @@ html, body {
   color: var(--text-muted);
   margin-left: 8px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .bottom-pane { display: none; flex: 1; min-height: 0; }
@@ -1375,8 +1382,8 @@ html.dark .safety-card.err { background: rgba(225,29,72,0.16); color: #fda4af; b
   box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
 }
 .palette-item .item-icon { font-size: 18px; }
-.palette-item .item-name { font-size: 12px; font-weight: 700; }
-.palette-item .item-sub { font-size: 10.5px; color: var(--text-muted); }
+.palette-item .item-name { font-size: 11px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.palette-item .item-sub { font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
 
 .active-comp-controls {
   display: flex;
@@ -1702,6 +1709,13 @@ html.dark .palette-item {
     grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
     grid-template-rows: minmax(500px, 65dvh) auto;
     overflow: visible;
+    transition: none;
+  }
+
+  .wb-select-ring, .safety-card.err { animation: none; }
+  .left-palette-pane, .side-pane, .workbench-viewport, .serial-output-drawer, .diagnostics-list {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
   .left-palette-pane {
@@ -1735,6 +1749,14 @@ html.dark .palette-item {
   .stage-pane, .viewport-3d { min-height: 0; }
   .left-palette-pane { grid-column: 1; grid-row: 2; max-height: 38dvh; min-height: 220px; }
   .side-pane { grid-column: 1; grid-row: 3; }
+  .wire-2d-bar { flex-wrap: wrap; padding: 7px 10px; gap: 6px; font-size: 11px; }
+  .wb-status-strip { padding: 5px 10px; gap: 5px; }
+  .wb-status-strip #wiring-status { flex: 1 1 100%; line-height: 1.35; }
+  .wb-probe-pill { white-space: normal; max-width: 100%; font-size: 10.5px; }
+  .wb-shortcut-hint { display: none; }
+  .proj-bar-top { gap: 5px; }
+  .proj-bar-top select { flex: 1 1 115px; font-size: 11.5px; padding: 5px 6px; }
+  .proj-bar-top .btn-sm { padding: 5px 7px; font-size: 11px; }
 }
 
 @media (min-width: 560px) and (max-width: 1280px) {
@@ -1779,16 +1801,19 @@ html.dark .micro-hover-badge { background: #182026; color: #f1f5f9; border-color
 .wb-probe-pill {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
-  padding: 2px 9px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 12px;
   background: rgba(2, 132, 199, 0.1);
   border: 1px solid rgba(2, 132, 199, 0.28);
   color: var(--accent-teal);
   font-size: 11px;
   font-weight: 700;
   font-family: var(--font-mono);
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  line-height: 1.3;
 }
 
 .guided-tutorial-bar {

@@ -70,6 +70,18 @@ class Circuit3DScene {
 
     this._roundedGeoCache = new Map();
     this._outlineMat = null;
+    this._projVec = null;
+    this._wakeUntil = performance.now() + 1200;
+    this._lastHoverTime = 0;
+  }
+
+  _isMobilePerf() {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth <= 820 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  }
+
+  wake(durationMs = 700) {
+    this._wakeUntil = Math.max(this._wakeUntil || 0, performance.now() + durationMs);
   }
 
   damp(current, target, lambda, dt) {
@@ -192,6 +204,7 @@ class Circuit3DScene {
 
   syncTheme() {
     if (!this.scene || !this.THREE) return;
+    this.wake(300);
     const isDark = document.documentElement.classList.contains("dark");
     const bgHex = isDark ? "#0d131d" : "#f4f6f9";
     this.scene.background = new this.THREE.Color(bgHex);
@@ -205,7 +218,7 @@ class Circuit3DScene {
   }
 
   initWebGL(THREE) {
-    const isSmall = (this.container.clientWidth || 800) < 720;
+    const isSmall = this._isMobilePerf() || (this.container.clientWidth || 800) < 720;
     const isDark = document.documentElement.classList.contains("dark");
     const bgHex = isDark ? "#0d131d" : "#f4f6f9";
 
@@ -216,12 +229,17 @@ class Circuit3DScene {
     const w = this.container.clientWidth || 800;
     const h = this.container.clientHeight || 600;
     this.camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+    this._projVec = new THREE.Vector3();
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ antialias: !isSmall || (window.devicePixelRatio || 1) <= 1.5, powerPreference: "high-performance" });
     this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 1.75));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = isSmall ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+    if (isSmall) {
+      this.renderer.shadowMap.autoUpdate = false;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.domElement.style.touchAction = "none";
@@ -238,7 +256,8 @@ class Circuit3DScene {
     const keyLight = new THREE.DirectionalLight("#fffaf0", 1.45);
     keyLight.position.set(5, 11, 6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(isSmall ? 1024 : 2048, isSmall ? 1024 : 2048);
+    const shadowSize = isSmall ? 512 : 2048;
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.bias = -0.0004;
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 28;
@@ -307,6 +326,7 @@ class Circuit3DScene {
 
   bindInputEvents(dom) {
     dom.addEventListener("mousedown", (e) => {
+      this.wake(800);
       this.isDragging = true;
       this.isPanning = e.button === 2 || e.shiftKey;
       this.lastMouse = { x: e.clientX, y: e.clientY };
@@ -325,6 +345,7 @@ class Circuit3DScene {
     });
 
     dom.addEventListener("touchstart", (e) => {
+      this.wake(800);
       if (e.touches.length === 1) {
         this.isDragging = true;
         this.isPanning = false;
@@ -373,13 +394,19 @@ class Circuit3DScene {
 
     window.addEventListener("mousemove", (e) => {
       if (this.isDragging) {
+        this.wake(600);
         handleMove(e.clientX, e.clientY);
-      } else if (!this.fallbackMode) {
-        this.updateHover(e);
+      } else if (!this.fallbackMode && this.container?.offsetParent !== null) {
+        const now = performance.now();
+        if (now - this._lastHoverTime > 45) {
+          this._lastHoverTime = now;
+          this.updateHover(e);
+        }
       }
-    });
+    }, { passive: true });
 
     window.addEventListener("touchmove", (e) => {
+      this.wake(700);
       if (e.touches.length === 2 && this._pinchDist > 0) {
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -415,6 +442,7 @@ class Circuit3DScene {
       "wheel",
       (e) => {
         e.preventDefault();
+        this.wake(800);
         let dy = e.deltaY;
         if (e.deltaMode === 1) dy *= 32;
         else if (e.deltaMode === 2) dy *= 400;
@@ -429,6 +457,7 @@ class Circuit3DScene {
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       const k = e.key.toLowerCase();
+      this.wake(600);
       if (k === "q") this.turnBy(Math.PI / 2);
       else if (k === "e") this.turnBy(-Math.PI / 2);
       else if (k === "w") this.desiredTarget.z -= 0.25;
@@ -448,6 +477,7 @@ class Circuit3DScene {
 
   turnBy(deltaTheta) {
     this.desiredSpherical.theta += deltaTheta;
+    this.wake(700);
   }
 
   zoomBy(factor) {
@@ -457,31 +487,47 @@ class Circuit3DScene {
       minLog,
       Math.min(maxLog, this.desiredSpherical.logRadius + Math.log(factor))
     );
+    this.wake(700);
   }
 
   setHotspotsVisible(visible) {
     this.showHotspots = visible;
     if (this.hotspotLayer) this.hotspotLayer.style.display = "block";
     if (this.leaderSvg) this.leaderSvg.style.display = visible ? "block" : "none";
+    this.wake(300);
   }
 
   setLabelsVisible(visible) {
     this.showLabels = Boolean(visible);
     if (this.hotspotLayer) this.hotspotLayer.style.display = "block";
+    this.wake(300);
   }
 
   setWiresVisible(visible) {
     this.showWires = visible;
     if (this.wireGroup) this.wireGroup.visible = visible;
+    this.wake(300);
   }
 
   setFlowVisible(visible) {
     this.showFlow = visible;
     if (this.flowGroup) this.flowGroup.visible = visible;
+    this.wake(300);
   }
 
   flashTxLed() {
     this.txFlashUntil = performance.now() + 140;
+    this.wake(240);
+  }
+
+  setExploded(val) {
+    this.exploded = val;
+    this.wake(700);
+  }
+
+  setSelectedComp(id) {
+    this.selectedCompId = id || null;
+    this.wake(300);
   }
 
   setExploreOnly(val) {
@@ -593,6 +639,7 @@ class Circuit3DScene {
     this.panVelocity.x = 0;
     this.panVelocity.z = 0;
     this.zoomVelocity = 0;
+    this.wake(800);
   }
 
   observeContainerResize() {
@@ -613,10 +660,6 @@ class Circuit3DScene {
     }
   }
 
-  setExploded(val) {
-    this.exploded = val;
-  }
-
   focusMicroComponent(id) {
     this.selectedMicroId = id;
     const entry = this.microEntries.get(id);
@@ -632,6 +675,7 @@ class Circuit3DScene {
       this.zoomVelocity = 0;
     }
     this.refreshHotspotClasses();
+    this.wake(800);
   }
 
   refreshHotspotClasses() {
@@ -640,10 +684,6 @@ class Circuit3DScene {
         entry.hotspotEl.classList.toggle("active", id === this.selectedMicroId);
       }
     });
-  }
-
-  setSelectedComp(id) {
-    this.selectedCompId = id || null;
   }
 
   updateHover(e) {
@@ -721,11 +761,12 @@ class Circuit3DScene {
       this.fallbackCanvas.height = h;
     }
     if (this.renderer && this.camera) {
+      const isSmall = this._isMobilePerf() || w < 720;
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
-      // Keep the model crisp on high-density displays after resize or panel changes.
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmall ? 1.25 : 1.75));
       this.renderer.setSize(w, h);
+      this.wake(400);
     }
   }
 
@@ -763,6 +804,10 @@ class Circuit3DScene {
       this.buildWires3D(project, board);
     }
     this.updateLive(project, board);
+    if (this.renderer?.shadowMap && !this.renderer.shadowMap.autoUpdate) {
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    this.wake(900);
   }
 
   createRoundedPcbGeometry(THREE, w, h, d, r = 0.09) {
@@ -1004,11 +1049,18 @@ class Circuit3DScene {
       const title = isSoc ? "BROADCOM" : mc.id.includes("12e") ? "ESP8266MOD" : "ESP-WROOM-32";
       const sub = isSoc ? "BCM2711ZPKF" : "WiFi · CE1313";
       const labelTex = this.createLabelTexture(THREE, title, "#d4d4d8", "#1e293b", sub);
-      mainMat = new THREE.MeshStandardMaterial({ map: labelTex, color: "#e5e7eb", roughness: 0.22, metalness: 0.84 });
+      mainMat = new THREE.MeshStandardMaterial({ map: labelTex, color: "#e5e7eb", roughness: 0.2, metalness: 0.86 });
       hitMesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mainMat);
       hitMesh.castShadow = true;
       this.addCadOutline(hitMesh, 0.45);
       g.add(hitMesh);
+
+      // Stamped RF shield metallic perimeter collar & corner solder tabs for realistic detailing
+      const lipMat = new THREE.MeshStandardMaterial({ color: "#94a3b8", metalness: 0.85, roughness: 0.25 });
+      const collarLip = new THREE.Mesh(new THREE.BoxGeometry(sx * 1.03, sy * 0.35, sz * 1.03), lipMat);
+      collarLip.position.y = -sy * 0.32;
+      this.addCadOutline(collarLip, 0.3);
+      g.add(collarLip);
 
       const padMat = new THREE.MeshStandardMaterial({ color: "#eab308", metalness: 0.88, roughness: 0.18 });
       for (let i = -4; i <= 4; i++) {
@@ -1729,32 +1781,51 @@ class Circuit3DScene {
     const startZ = -((totalRows - 1) * 1.25) / 2;
 
     project.components.forEach((comp, idx) => {
-      const g = new THREE.Group();
+      const rootG = new THREE.Group();
       const def = window.CIRCUIT_COMPONENTS[comp.type];
       if (comp.placement?.mode === "breadboard" && comp.placement.gx !== undefined) {
         const pt = this.bbGridTo3D(comp.placement.gx, comp.placement.gy, project, board);
-        g.position.set(pt.x, 0.16, pt.z);
-        g.rotation.y = -((comp.placement.rot || 0) * Math.PI) / 180;
+        rootG.position.set(pt.x, 0.16, pt.z);
+        rootG.rotation.y = -((comp.placement.rot || 0) * Math.PI) / 180;
       } else {
         const row = Math.floor(idx / cols);
         const col = idx % cols;
-        g.position.set(1.05 + col * 1.38, 0.16, startZ + row * 1.25);
+        rootG.position.set(1.05 + col * 1.38, 0.16, startZ + row * 1.25);
       }
 
-      // Register per-pin 3D anchors aligned to component pins
+      // Register per-pin 3D anchors aligned to exact breadboard holes
       const pinsList = def?.pins || [{ id: "sig", dx: 0, dy: 0 }];
+      let minDx = 0, maxDx = 0, minDy = 0, maxDy = 0;
       pinsList.forEach((pin, pIdx) => {
-        const lx = (pin.dx ?? pIdx) * 0.16;
-        const lz = (pin.dy ?? 0) * 0.16;
+        let pdx = pin.dx ?? pIdx;
+        if (comp.type === "resistor" && pIdx === 1 && comp.props?.span) pdx = comp.props.span;
+        const pdy = pin.dy ?? 0;
+        minDx = Math.min(minDx, pdx);
+        maxDx = Math.max(maxDx, pdx);
+        minDy = Math.min(minDy, pdy);
+        maxDy = Math.max(maxDy, pdy);
+        const lx = pdx * 0.16;
+        const lz = pdy * 0.16;
         const pinAnchor = new THREE.Mesh(
           new THREE.CylinderGeometry(0.022, 0.022, 0.08, 8),
           new THREE.MeshStandardMaterial({ color: "#eab308", metalness: 0.85, roughness: 0.2 })
         );
         pinAnchor.position.set(lx, 0.04, lz);
-        g.add(pinAnchor);
+        rootG.add(pinAnchor);
         this.pinMeshes.set(`${comp.id}:${pin.id}`, pinAnchor);
         if (pIdx === 0) this.pinMeshes.set(`comp:${comp.id}`, pinAnchor);
       });
+
+      const isInline = ["resistor", "capacitor", "transistor", "led", "rgb_led", "switch", "ldr", "ir_receiver"].includes(comp.type);
+      const midPinX = ((minDx + maxDx) * 0.16) / 2;
+      const bodyZ = def?.footprint?.straddlesCenter
+        ? ((minDy + maxDy) * 0.16) / 2
+        : isInline
+          ? 0
+          : -0.22;
+      const g = new THREE.Group();
+      g.position.set(midPinX, 0, bodyZ);
+      rootG.add(g);
 
       const metalMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", metalness: 0.86, roughness: 0.2 });
       const parts = {};
@@ -2244,18 +2315,18 @@ class Circuit3DScene {
         });
         const halo = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.44, 24), haloMat);
         halo.rotation.x = -Math.PI / 2;
-        halo.position.y = 0.025;
-        g.add(halo);
+        halo.position.set(midPinX, 0.025, bodyZ);
+        rootG.add(halo);
         parts.riskHalo = halo;
       }
 
       // Make every child mesh inside component group clickable in 3D!
-      g.traverse((obj) => {
+      rootG.traverse((obj) => {
         obj.userData.compId = comp.id;
       });
 
-      this.compGroup.add(g);
-      this.compMeshes.set(comp.id, { group: g, parts, comp });
+      this.compGroup.add(rootG);
+      this.compMeshes.set(comp.id, { group: rootG, parts, comp });
     });
   }
 
@@ -2288,6 +2359,68 @@ class Circuit3DScene {
     this.flowGroup.visible = this.showFlow;
     if (!project || !Array.isArray(project.wires)) return;
 
+    // Collect 3D chip & module bounding boxes so jumper wires route cleanly around or well above them
+    const obstacles = [];
+    if (this.boardGroup && board) {
+      const [pcbW, pcbH, pcbD] = board.pcbSize || [3.8, 0.12, 2.1];
+      const bx = this.boardGroup.position.x;
+      const bz = this.boardGroup.position.z;
+      obstacles.push({
+        minX: bx - pcbW / 2 + 0.08,
+        maxX: bx + pcbW / 2 - 0.08,
+        minZ: bz - pcbD / 2 + 0.24,
+        maxZ: bz + pcbD / 2 - 0.24,
+        maxY: this.boardGroup.position.y + pcbH + 0.24
+      });
+    }
+    this.compMeshes.forEach((ce) => {
+      const box = new THREE.Box3().setFromObject(ce.group);
+      if (!box.isEmpty()) {
+        obstacles.push({
+          minX: box.min.x + 0.04,
+          maxX: box.max.x - 0.04,
+          minZ: box.min.z + 0.04,
+          maxZ: box.max.z - 0.04,
+          maxY: box.max.y
+        });
+      }
+    });
+
+    const segHitsObs = (ax, az, bx, bz, obs) => {
+      for (let s = 1; s <= 7; s++) {
+        const u = s / 8;
+        const x = ax + (bx - ax) * u;
+        const z = az + (bz - az) * u;
+        if (x > obs.minX && x < obs.maxX && z > obs.minZ && z < obs.maxZ) return true;
+      }
+      return false;
+    };
+
+    const countHits = (pts) => {
+      let hits = 0;
+      let maxObsY = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        for (const obs of obstacles) {
+          if (segHitsObs(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, obs)) {
+            hits++;
+            if (obs.maxY > maxObsY) maxObsY = obs.maxY;
+          }
+        }
+      }
+      return { hits, maxObsY };
+    };
+
+    // Shared geometries for detailed 3-piece DuPont headers & flow pulses
+    const pinTipGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.032, 8);
+    const pinTipMat = new THREE.MeshStandardMaterial({ color: "#eab308", metalness: 0.88, roughness: 0.18 });
+    const bootGeo = new THREE.BoxGeometry(0.044, 0.095, 0.044);
+    const bootMat = new THREE.MeshStandardMaterial({ color: "#18181b", roughness: 0.55 });
+    const collarGeo = new THREE.CylinderGeometry(0.019, 0.021, 0.03, 10);
+    const pulseGeo = new THREE.SphereGeometry(0.025, 8, 8);
+
+    const isMobile = this._isMobilePerf();
+    const tubeSegs = isMobile ? 20 : 28;
+
     let wireLane = 0;
     project.wires.forEach((wire) => {
       const p1 = this.resolve3DEndpoint(wire.from, project, board);
@@ -2297,33 +2430,69 @@ class Circuit3DScene {
       const boardPinId = wire.from.startsWith("board:") ? wire.from.split(":")[1]
         : wire.to.startsWith("board:") ? wire.to.split(":")[1] : null;
 
+      const laneIdx = wireLane++;
       const dist = p1.distanceTo(p2);
-      const laneH = Math.min(1.35, 0.38 + dist * 0.14 + (wireLane % 5) * 0.09);
-      const topY = Math.max(p1.y, p2.y) + laneH;
-      wireLane++;
+      const wireCol = wire.color || "#eab308";
+      const laneH = Math.min(1.25, 0.34 + dist * 0.12 + (laneIdx % 5) * 0.08);
+      const directInfo = countHits([p1, p2]);
 
-      const stem1 = new THREE.Vector3(p1.x, p1.y + 0.24, p1.z);
-      const mid1 = new THREE.Vector3(p1.x * 0.65 + p2.x * 0.35, topY, p1.z * 0.65 + p2.z * 0.35);
-      const mid2 = new THREE.Vector3(p1.x * 0.35 + p2.x * 0.65, topY, p1.z * 0.35 + p2.z * 0.65);
-      const stem2 = new THREE.Vector3(p2.x, p2.y + 0.24, p2.z);
+      const stemY = 0.22;
+      const stem1 = new THREE.Vector3(p1.x, p1.y + stemY, p1.z);
+      const stem2 = new THREE.Vector3(p2.x, p2.y + stemY, p2.z);
 
-      const curve = new THREE.CatmullRomCurve3([p1, stem1, mid1, mid2, stem2, p2]);
-      const geo = new THREE.TubeGeometry(curve, 26, 0.013, 8, false);
-      const mat = new THREE.MeshStandardMaterial({ color: wire.color || "#eab308", roughness: 0.38 });
+      let curvePts;
+      if (directInfo.hits === 0) {
+        const topY = Math.max(p1.y, p2.y) + laneH;
+        const mid1 = new THREE.Vector3(p1.x * 0.65 + p2.x * 0.35, topY, p1.z * 0.65 + p2.z * 0.35);
+        const mid2 = new THREE.Vector3(p1.x * 0.35 + p2.x * 0.65, topY, p1.z * 0.35 + p2.z * 0.65);
+        curvePts = [p1, stem1, mid1, mid2, stem2, p2];
+      } else {
+        // Test clean front/back perimeter lanes around chips before arching over tall bodies
+        const laneOff = (laneIdx % 5) * 0.065;
+        const zFront = -1.86 - laneOff;
+        const zBack = 1.86 + laneOff;
+        const pFront1 = new THREE.Vector3(p1.x, p1.y + 0.32 + laneOff * 0.5, zFront);
+        const pFront2 = new THREE.Vector3(p2.x, p2.y + 0.32 + laneOff * 0.5, zFront);
+        const pBack1 = new THREE.Vector3(p1.x, p1.y + 0.32 + laneOff * 0.5, zBack);
+        const pBack2 = new THREE.Vector3(p2.x, p2.y + 0.32 + laneOff * 0.5, zBack);
+        const fInfo = countHits([p1, pFront1, pFront2, p2]);
+        const bInfo = countHits([p1, pBack1, pBack2, p2]);
+        const fLen = p1.distanceTo(pFront1) + pFront1.distanceTo(pFront2) + pFront2.distanceTo(p2);
+        const bLen = p1.distanceTo(pBack1) + pBack1.distanceTo(pBack2) + pBack2.distanceTo(p2);
+
+        if (fInfo.hits === 0 && (bInfo.hits > 0 || fLen <= bLen)) {
+          curvePts = [p1, stem1, pFront1, pFront2, stem2, p2];
+        } else if (bInfo.hits === 0) {
+          curvePts = [p1, stem1, pBack1, pBack2, stem2, p2];
+        } else {
+          // Clear bridge arc cleanly above the tallest chip/module in the path
+          const bridgeY = Math.max(Math.max(p1.y, p2.y) + laneH, directInfo.maxObsY + 0.32 + (laneIdx % 4) * 0.06);
+          const mid1 = new THREE.Vector3(p1.x * 0.65 + p2.x * 0.35, bridgeY, p1.z * 0.65 + p2.z * 0.35);
+          const mid2 = new THREE.Vector3(p1.x * 0.35 + p2.x * 0.65, bridgeY, p1.z * 0.35 + p2.z * 0.65);
+          curvePts = [p1, new THREE.Vector3(p1.x, Math.min(bridgeY, p1.y + 0.36), p1.z), mid1, mid2, new THREE.Vector3(p2.x, Math.min(bridgeY, p2.y + 0.36), p2.z), p2];
+        }
+      }
+
+      const curve = new THREE.CatmullRomCurve3(curvePts);
+      const geo = new THREE.TubeGeometry(curve, tubeSegs, 0.0135, isMobile ? 6 : 8, false);
+      const mat = new THREE.MeshStandardMaterial({ color: wireCol, roughness: 0.32, metalness: 0.05 });
       this.wireGroup.add(new THREE.Mesh(geo, mat));
 
-      const bootGeo = new THREE.BoxGeometry(0.044, 0.09, 0.044);
-      const bootMat = new THREE.MeshStandardMaterial({ color: "#1c1917", roughness: 0.6 });
+      const collarMat = new THREE.MeshStandardMaterial({ color: wireCol, roughness: 0.35 });
       [p1, p2].forEach((pt) => {
+        const pinTip = new THREE.Mesh(pinTipGeo, pinTipMat);
+        pinTip.position.set(pt.x, pt.y + 0.014, pt.z);
         const boot = new THREE.Mesh(bootGeo, bootMat);
-        boot.position.set(pt.x, pt.y + 0.045, pt.z);
-        this.wireGroup.add(boot);
+        boot.position.set(pt.x, pt.y + 0.068, pt.z);
+        const collar = new THREE.Mesh(collarGeo, collarMat);
+        collar.position.set(pt.x, pt.y + 0.125, pt.z);
+        this.wireGroup.add(pinTip, boot, collar);
       });
 
       const pulses = [];
       for (let i = 0; i < 3; i++) {
         const sp = new THREE.Mesh(
-          new THREE.SphereGeometry(0.026, 8, 8),
+          pulseGeo,
           new THREE.MeshBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0 })
         );
         this.flowGroup.add(sp);
@@ -2335,6 +2504,7 @@ class Circuit3DScene {
 
   updateLive(project, board) {
     if (!project || !board || this.fallbackMode) return;
+    this.wake(450);
     const sim = window.circuitSim;
 
     board.pins.forEach((pin) => {
@@ -2472,9 +2642,47 @@ class Circuit3DScene {
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    if (document.hidden || !this.container || this.container.offsetParent === null) return;
+
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) * 0.001));
     this.lastFrameTime = now;
+
+    const simRunning = Boolean(window.circuitSim?.isRunning);
+    const camMoving =
+      this.isDragging ||
+      Math.abs(this.zoomVelocity) > 0.0005 ||
+      Math.abs(this.velocity.theta) > 0.0002 ||
+      Math.abs(this.velocity.phi) > 0.0002 ||
+      Math.abs(this.panVelocity.x) > 0.0002 ||
+      Math.abs(this.panVelocity.z) > 0.0002 ||
+      Math.abs(this.camSpherical.theta - this.desiredSpherical.theta) > 0.0004 ||
+      Math.abs(this.camSpherical.phi - this.desiredSpherical.phi) > 0.0004 ||
+      Math.abs(this.camSpherical.logRadius - this.desiredSpherical.logRadius) > 0.0004 ||
+      Math.abs(this.camTarget.x - this.desiredTarget.x) > 0.0004 ||
+      Math.abs(this.camTarget.y - this.desiredTarget.y) > 0.0004 ||
+      Math.abs(this.camTarget.z - this.desiredTarget.z) > 0.0004;
+
+    const hasActiveCompAnim = !this.exploreOnly && this.currentProject?.components?.some((c) => {
+      const entry = this.compMeshes.get(c.id);
+      if (!entry) return false;
+      if (c.type === "dcmotor" && (c.props?.speed || 0) > 0) return true;
+      if (c.type === "buzzer" && c.props?.active) return true;
+      if (entry.parts?.riskHalo) return true;
+      if (entry.parts?.agarbatti) {
+        const smk = entry.parts.agarbatti.standalone
+          ? Boolean(c.props?.lit)
+          : (Boolean(c.props?.agarbatti) || (c.props?.ppm || 120) > 220);
+        if (smk) return true;
+      }
+      if (entry.parts?.lighter && (c.props?.flame || (c.props?.temp || 25) > 45 || (c.props?.heatLevel || 0) > 45)) return true;
+      return false;
+    });
+
+    if (!camMoving && !simRunning && !hasActiveCompAnim && !this.selectedMicroId && now > this._wakeUntil && now > this.txFlashUntil) {
+      return;
+    }
+
     const t = (now - this.clockStart) * 0.001;
     const THREE = this.THREE;
 
@@ -2567,7 +2775,7 @@ class Circuit3DScene {
 
     const w = this.container.clientWidth || 800;
     const h = this.container.clientHeight || 600;
-    const projVec = new THREE.Vector3();
+    const projVec = this._projVec || (this._projVec = new THREE.Vector3());
 
     this.microEntries.forEach((entry, id) => {
       const isSelected = id === this.selectedMicroId;
@@ -2648,26 +2856,38 @@ class Circuit3DScene {
             : ce.comp?.type === "agarbatti"
               ? (ce.comp.props?.lit ? " · LIT" : " · Off")
               : "";
-          lbl.innerHTML = `<span class="hotspot-dot"></span><span>${def?.name || "Part"}${extraVal}</span>`;
-          lbl.classList.add("visible");
+          const labelTxt = `${def?.name || "Part"}${extraVal}`;
+          if (lbl._lastText !== labelTxt) {
+            lbl.innerHTML = `<span class="hotspot-dot"></span><span>${labelTxt}</span>`;
+            lbl._lastText = labelTxt;
+          }
           lbl.classList.toggle("active", cid === this.selectedCompId);
           ce.group.getWorldPosition(projVec);
           projVec.y += 0.52;
           projVec.project(this.camera);
-          if (projVec.z < 1 && cid !== this.selectedCompId) {
+          const disp = (projVec.z < 1 && cid !== this.selectedCompId) ? "inline-flex" : "none";
+          if (lbl._lastDisplay !== disp) {
+            lbl.style.display = disp;
+            lbl._lastDisplay = disp;
+          }
+          if (disp === "inline-flex") {
             const sx = Math.max(60, Math.min(w - 60, (projVec.x * 0.5 + 0.5) * w)).toFixed(1);
             const sy = Math.max(24, Math.min(h - 90, (-projVec.y * 0.5 + 0.5) * h)).toFixed(1);
-            lbl.style.display = "inline-flex";
-            lbl.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
-          } else {
-            lbl.style.display = "none";
+            const xform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+            if (lbl._lastTransform !== xform) {
+              lbl.style.transform = xform;
+              lbl._lastTransform = xform;
+            }
           }
         });
       }
       this.compLabelEls.forEach((el, cid) => {
         if (!activeIds.has(cid)) {
           el.classList.remove("visible");
-          el.style.display = "none";
+          if (el._lastDisplay !== "none") {
+            el.style.display = "none";
+            el._lastDisplay = "none";
+          }
         }
       });
     }
@@ -2686,14 +2906,27 @@ class Circuit3DScene {
           : ce.comp?.type === "agarbatti"
             ? (ce.comp.props?.lit ? ` · LIT (${ce.comp.props?.smokePpm || 780} ppm)` : " · Extinguished")
             : "";
-        this.compLabelEl.innerHTML = `<span class="hotspot-dot"></span><span>${def?.name || "Part"}${detailTag}</span>`;
-        this.compLabelEl.style.display = "inline-flex";
-        this.compLabelEl.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
-      } else {
+        const selTxt = `${def?.name || "Part"}${detailTag}`;
+        if (this.compLabelEl._lastText !== selTxt) {
+          this.compLabelEl.innerHTML = `<span class="hotspot-dot"></span><span>${selTxt}</span>`;
+          this.compLabelEl._lastText = selTxt;
+        }
+        if (this.compLabelEl._lastDisplay !== "inline-flex") {
+          this.compLabelEl.style.display = "inline-flex";
+          this.compLabelEl._lastDisplay = "inline-flex";
+        }
+        const xform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+        if (this.compLabelEl._lastTransform !== xform) {
+          this.compLabelEl.style.transform = xform;
+          this.compLabelEl._lastTransform = xform;
+        }
+      } else if (this.compLabelEl._lastDisplay !== "none") {
         this.compLabelEl.style.display = "none";
+        this.compLabelEl._lastDisplay = "none";
       }
-    } else if (this.compLabelEl) {
+    } else if (this.compLabelEl && this.compLabelEl._lastDisplay !== "none") {
       this.compLabelEl.style.display = "none";
+      this.compLabelEl._lastDisplay = "none";
     }
 
     if (this.currentProject) {
