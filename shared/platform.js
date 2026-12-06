@@ -131,9 +131,13 @@
     return progress.badges;
   }
 
+  function isLocalBackend() {
+    return location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  }
+
   function syncProgressToBackend(progress) {
     try {
-      if (typeof fetch !== "function" || location.protocol === "file:") return;
+      if (typeof fetch !== "function" || location.protocol === "file:" || !isLocalBackend()) return;
       fetch("/api/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -144,7 +148,7 @@
 
   function hydrateProgressFromBackend() {
     try {
-      if (typeof fetch !== "function" || location.protocol === "file:") return;
+      if (typeof fetch !== "function" || location.protocol === "file:" || !isLocalBackend()) return;
       fetch("/api/progress", { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((remote) => {

@@ -112,7 +112,8 @@
 
   function syncCircuitsToBackend() {
     try {
-      if (typeof fetch !== "function" || location.protocol === "file:") return;
+      const isLocal = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+      if (typeof fetch !== "function" || location.protocol === "file:" || !isLocal) return;
       fetch("/api/circuits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
